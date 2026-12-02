@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizard Switch</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-wrapper">
+    <div id="canvas-container">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Dark-Fantasy HUD Overlay -->
+      <header id="hud-overlay" class="hud-hidden">
+        <!-- Left Cluster: Level & Score -->
+        <div class="hud-group hud-left">
+          <div class="hud-badge">
+            <span class="hud-label">REALM</span>
+            <span id="hud-level" class="hud-value">LVL 1 / 2</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0000</span>
+          </div>
+        </div>
+
+        <!-- Center Cluster: Countdown Timer & Active Spell -->
+        <div class="hud-group hud-center">
+          <div class="hud-badge timer-badge">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">60.0s</span>
+          </div>
+
+          <div id="hud-spell" class="hud-badge spell-badge spell-earth" title="Press [1], [2], [3] or [SPACE]">
+            <span class="hud-label">ACTIVE SPELL [SPACE]</span>
+            <span id="hud-spell-name" class="hud-value">EARTH / RAISE</span>
+          </div>
+        </div>
+
+        <!-- Right Cluster: Quick Restart -->
+        <div class="hud-group hud-right">
+          <button id="btn-restart" type="button" class="fantasy-btn" title="Restart Run (R)">
+            &#8635; RESTART
+          </button>
+        </div>
+      </header>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
