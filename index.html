@@ -26,10 +26,8 @@
       <!-- Left: Health, Mana & Shards -->
       <div class="flex flex-col gap-2 pointer-events-auto">
         <div class="arcane-panel rounded-2xl px-4 py-2.5 flex items-center gap-4">
-          <!-- Hearts / Vitality -->
           <div class="flex items-center gap-1.5" id="hud-hearts" title="Wizard Vitality"></div>
           <div class="h-6 w-px bg-indigo-500/30"></div>
-          <!-- Arcane Mana Bar -->
           <div class="flex flex-col w-28 sm:w-36">
             <div class="flex justify-between text-[11px] font-semibold tracking-wider uppercase text-sky-300 mb-1">
               <span>Aether</span>
@@ -40,7 +38,6 @@
             </div>
           </div>
           <div class="h-6 w-px bg-indigo-500/30"></div>
-          <!-- Arcane Shards -->
           <div class="flex items-center gap-1.5" title="Arcane Shards Collected">
             <svg class="w-5 h-5 text-amber-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2L4.5 12L12 22L19.5 12L12 2ZM12 5.8L16.7 12L12 18.2L7.3 12L12 5.8Z"/>
@@ -73,7 +70,7 @@
           </div>
         </div>
 
-        <button id="btn-hud-restart" title="Restart Level (Hold R)" class="arcane-btn rounded-xl p-2.5 sm:p-3 text-slate-200 hover:text-amber-300">
+        <button id="btn-hud-restart" title="Restart Level" class="arcane-btn rounded-xl p-2.5 sm:p-3 text-slate-200 hover:text-amber-300">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
@@ -89,7 +86,6 @@
 
     <!-- Bottom HUD: Wizard Switch Spell Palette & Mobile Touch Controls -->
     <div class="flex flex-col gap-3">
-      <!-- Spell Selector & Reality Pulse Bar -->
       <div class="flex items-center justify-center gap-2 sm:gap-3 pointer-events-auto">
         <!-- Spell 1: Aether Phase -->
         <button id="spell-btn-1" data-spell="phase" class="spell-orb active-spell arcane-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2.5 border-2 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.4)]">
@@ -151,7 +147,7 @@
         </button>
       </div>
 
-      <!-- Mobile Touch Controls (Shown on small/touch viewports) -->
+      <!-- Mobile Touch Controls -->
       <div id="mobile-controls" class="flex md:hidden justify-between items-center pointer-events-auto px-2 pb-1">
         <div class="flex gap-2">
           <button id="touch-left" class="arcane-panel w-14 h-14 rounded-2xl flex items-center justify-center active:bg-indigo-700/70">
@@ -181,75 +177,128 @@
       <svg class="w-8 h-8 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 12L12 22L19.5 12L12 2Z"/></svg>
     </div>
     <h2 class="font-display text-2xl font-bold tracking-widest text-purple-200 mb-2">ATTUNING LEYLINES</h2>
-    <p id="loading-status" class="text-xs font-mono-code text-slate-400">Initializing Arcane Grimoire...</p>
+    <p id="loading-status" class="text-xs font-mono-code text-slate-400">Initializing Wizard Switch Engine...</p>
   </div>
 
-  <!-- WIZARD LOGIN PROFILE GATE SCREEN -->
-  <div id="screen-login" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
-    <div class="max-w-lg w-full arcane-panel rounded-3xl p-6 sm:p-9 relative overflow-hidden welcome-board-frame">
+  <!-- WIZARD SWITCH PROFILE GATE SCREEN -->
+  <div id="screen-login" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md overflow-y-auto">
+    <div class="max-w-xl w-full arcane-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden my-auto">
       <!-- Ornate Corner Runes -->
-      <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-amber-400/50 rounded-tl-xl"></div>
+      <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-cyan-400/50 rounded-tl-xl"></div>
       <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-amber-400/50 rounded-tr-xl"></div>
-      <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-amber-400/50 rounded-bl-xl"></div>
-      <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-amber-400/50 rounded-br-xl"></div>
+      <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-fuchsia-400/50 rounded-bl-xl"></div>
+      <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-purple-400/50 rounded-br-xl"></div>
 
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-950/70 border border-amber-400/40 text-amber-300 text-[11px] font-bold tracking-widest uppercase mb-2.5">
-          <span>✦</span>
-          <span>Sanctum Soul Registry</span>
-          <span>✦</span>
+      <!-- Attractive Wizard Switch Hero Banner -->
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-950/90 border border-cyan-400/40 text-cyan-300 text-[10px] font-mono-code font-bold tracking-[0.22em] uppercase mb-2">
+          <span>◈</span>
+          <span>G0428 • REALITY TRANSMUTATION</span>
+          <span>◈</span>
         </div>
-        <h2 class="font-display text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-purple-100 to-indigo-300">
-          INSCRIBE YOUR SIGIL
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-          Bind your wizard identity to unlock the Astral Sanctum Welcome Board.
+        <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-white to-amber-200 title-glow">
+          WIZARD SWITCH
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          Attune your Wizard Sigil & Arcane Order to enter the shifting sanctum.
         </p>
       </div>
 
-      <!-- Crest / Avatar Emblem Selector -->
+      <!-- Live Attuned Wizard Identity Preview Card -->
+      <div id="login-preview-card" class="mb-5 rounded-2xl p-3.5 border border-cyan-400/50 bg-gradient-to-r from-cyan-950/50 via-slate-900/90 to-indigo-950/60 flex items-center gap-3.5 transition-all duration-300">
+        <div id="preview-crest-orb" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 border-2 border-cyan-400 bg-cyan-500/20 text-cyan-200 shadow-[0_0_22px_rgba(34,211,238,0.45)] transition-all duration-300">
+          ◈
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="preview-specialty-tag" class="text-[10px] font-mono-code font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+              PHASE SPECIALIST
+            </span>
+          </div>
+          <div class="font-display font-bold text-base sm:text-lg text-white truncate mt-1">
+            <span id="preview-wizard-name">Archmage</span> <span class="text-slate-400 font-normal text-xs">•</span> <span id="preview-wizard-title" class="text-amber-300 text-sm">Phase Walker</span>
+          </div>
+          <p id="preview-crest-perk" class="text-[11px] text-slate-300 truncate mt-0.5">
+            Shifts solid stone and ethereal bridges across dimensional planes.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Distinct Wizard Switch Crests -->
       <div class="mb-5">
-        <label class="block text-[11px] font-bold uppercase tracking-widest text-purple-300 mb-2.5 text-center">Choose Arcane Crest</label>
-        <div id="avatar-selector" class="grid grid-cols-4 gap-2.5">
-          <button type="button" data-crest="aether" class="crest-option selected-crest rounded-2xl p-3 flex flex-col items-center gap-1.5 bg-slate-900/80 border border-cyan-400/40">
-            <span class="text-2xl">🔮</span>
-            <span class="text-[10px] font-bold text-cyan-300 uppercase">Aether</span>
+        <label class="block text-[11px] font-bold uppercase tracking-widest text-purple-300 mb-2">1. Select Wizard Switch Crest</label>
+        <div id="avatar-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Crest 1: Aether Phase -->
+          <button type="button" data-crest="phase" class="crest-option crest-phase selected-crest rounded-2xl p-3 text-left flex flex-col justify-between bg-slate-900/85 border border-cyan-500/30">
+            <div class="flex items-center justify-between w-full mb-1.5">
+              <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 text-base font-bold">◈</span>
+              <span class="font-mono-code text-[9px] text-cyan-400 font-bold">SPELL I</span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-cyan-200">Aether Phase</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Solid ↔ Mist</div>
+            </div>
           </button>
-          <button type="button" data-crest="pyro" class="crest-option rounded-2xl p-3 flex flex-col items-center gap-1.5 bg-slate-900/80 border border-orange-400/30">
-            <span class="text-2xl">🔥</span>
-            <span class="text-[10px] font-bold text-orange-300 uppercase">Ignis</span>
+
+          <!-- Crest 2: Elemental Transmute -->
+          <button type="button" data-crest="transmute" class="crest-option crest-transmute rounded-2xl p-3 text-left flex flex-col justify-between bg-slate-900/85 border border-orange-500/30">
+            <div class="flex items-center justify-between w-full mb-1.5">
+              <span class="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-400/50 flex items-center justify-center text-orange-300 text-base font-bold">❖</span>
+              <span class="font-mono-code text-[9px] text-orange-400 font-bold">SPELL II</span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-orange-200">Transmute</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Magma ↔ Frost</div>
+            </div>
           </button>
-          <button type="button" data-crest="chrono" class="crest-option rounded-2xl p-3 flex flex-col items-center gap-1.5 bg-slate-900/80 border border-fuchsia-400/30">
-            <span class="text-2xl">⏳</span>
-            <span class="text-[10px] font-bold text-fuchsia-300 uppercase">Chrono</span>
+
+          <!-- Crest 3: Gravity Levitate -->
+          <button type="button" data-crest="levitate" class="crest-option crest-levitate rounded-2xl p-3 text-left flex flex-col justify-between bg-slate-900/85 border border-fuchsia-500/30">
+            <div class="flex items-center justify-between w-full mb-1.5">
+              <span class="w-8 h-8 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/50 flex items-center justify-center text-fuchsia-300 text-base font-bold">▲</span>
+              <span class="font-mono-code text-[9px] text-fuchsia-400 font-bold">SPELL III</span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-fuchsia-200">Levitate</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Lift Monoliths</div>
+            </div>
           </button>
-          <button type="button" data-crest="astral" class="crest-option rounded-2xl p-3 flex flex-col items-center gap-1.5 bg-slate-900/80 border border-amber-400/30">
-            <span class="text-2xl">⚡</span>
-            <span class="text-[10px] font-bold text-amber-300 uppercase">Astral</span>
+
+          <!-- Crest 4: Astral Rift Sovereign -->
+          <button type="button" data-crest="sovereign" class="crest-option crest-sovereign rounded-2xl p-3 text-left flex flex-col justify-between bg-slate-900/85 border border-amber-500/30">
+            <div class="flex items-center justify-between w-full mb-1.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 text-base font-bold">✦</span>
+              <span class="font-mono-code text-[9px] text-amber-400 font-bold">TRI-CAST</span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-amber-200">Rift Weaver</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">All 3 Realms</div>
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- Wizard Name & Title Inputs -->
-      <div class="space-y-4 mb-6">
+      <!-- Wizard Name & Distinct Arcane Order Title -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
         <div>
-          <label for="login-wizard-name" class="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">Wizard Name</label>
-          <input id="login-wizard-name" type="text" maxlength="18" placeholder="Enter your wizard name..." class="w-full rounded-2xl bg-slate-950/90 border border-purple-500/40 focus:border-amber-400 focus:outline-none px-4 py-3 text-sm font-semibold text-white placeholder-slate-500 transition-colors">
+          <label for="login-wizard-name" class="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">2. Wizard Name</label>
+          <input id="login-wizard-name" type="text" maxlength="18" placeholder="e.g. Kaelen, Lyra..." class="w-full rounded-2xl bg-slate-950/90 border border-purple-500/40 focus:border-cyan-400 focus:outline-none px-4 py-3 text-sm font-semibold text-white placeholder-slate-500 transition-colors">
         </div>
 
         <div>
-          <label for="login-wizard-title" class="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">Arcane Order Title</label>
-          <select id="login-wizard-title" class="w-full rounded-2xl bg-slate-950/90 border border-purple-500/40 focus:border-amber-400 focus:outline-none px-4 py-3 text-sm font-semibold text-purple-200 transition-colors">
-            <option value="Aether Weaver">Aether Weaver</option>
-            <option value="Rift Transmuter">Rift Transmuter</option>
-            <option value="Chrono Seeker">Chrono Seeker</option>
-            <option value="Grand Arcanist">Grand Arcanist</option>
+          <label for="login-wizard-title" class="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">3. Arcane Order Title</label>
+          <select id="login-wizard-title" class="w-full rounded-2xl bg-slate-950/90 border border-purple-500/40 focus:border-amber-400 focus:outline-none px-3.5 py-3 text-sm font-semibold text-amber-200 transition-colors">
+            <option value="Phase Walker">Phase Walker (Order of Mist)</option>
+            <option value="Frostfire Alchemist">Frostfire Alchemist (Pyro-Glacial)</option>
+            <option value="Gravity Architect">Gravity Architect (Monolith Guild)</option>
+            <option value="Rift Sovereign">Rift Sovereign (Tri-Spell Master)</option>
+            <option value="Sanctum Keeper">Sanctum Keeper (Astral Watch)</option>
           </select>
         </div>
       </div>
 
       <button id="login-btn-submit" class="w-full arcane-btn-gold rounded-2xl py-3.5 px-6 font-display font-bold text-base sm:text-lg text-amber-950 tracking-wider flex items-center justify-center gap-2">
-        <span>ENTER ASTRAL SANCTUM</span>
+        <span>ACTIVATE WIZARD SWITCH</span>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
       </button>
     </div>
@@ -269,31 +318,31 @@
         <div class="flex flex-wrap items-center justify-between gap-3 relative z-10">
           <div class="flex items-center gap-3.5">
             <!-- Crest Medallion -->
-            <div id="welcome-crest-icon" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-600/50 to-purple-900/80 border-2 border-amber-400/70 flex items-center justify-center text-2xl sm:text-3xl shadow-[0_0_20px_rgba(251,191,36,0.35)] shrink-0">
-              🔮
+            <div id="welcome-crest-icon" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-600/40 to-purple-900/80 border-2 border-amber-400/70 flex items-center justify-center text-2xl sm:text-3xl font-bold text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.35)] shrink-0">
+              ◈
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-[10px] font-mono-code font-bold uppercase tracking-[0.2em] text-amber-300">✦ SANCTUM WELCOME BOARD ✦</span>
               </div>
               <h2 class="font-display text-lg sm:text-xl font-bold text-white leading-tight mt-0.5">
-                Greetings, <span id="welcome-player-name" class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-cyan-200">Archmage</span>!
+                Welcome, <span id="welcome-player-name" class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-white to-amber-200">Archmage</span>!
               </h2>
               <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-300">
-                <span id="welcome-player-title" class="px-2 py-0.5 rounded-md bg-purple-950/90 border border-purple-400/30 text-purple-200 font-semibold text-[11px]">Aether Weaver</span>
+                <span id="welcome-player-title" class="px-2 py-0.5 rounded-md bg-purple-950/90 border border-purple-400/30 text-amber-200 font-semibold text-[11px]">Phase Walker</span>
                 <span class="text-slate-500">•</span>
-                <span id="welcome-total-shards" class="font-mono-code text-amber-300 font-semibold text-[11px]">0/12 Shards</span>
+                <span id="welcome-total-shards" class="font-mono-code text-cyan-300 font-semibold text-[11px]">0/12 Shards</span>
               </div>
             </div>
           </div>
 
           <button id="btn-edit-profile" title="Switch or Edit Wizard Profile" class="arcane-btn rounded-xl px-3 py-2 text-xs font-bold text-amber-200 border-amber-400/40 flex items-center gap-1.5 shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            <span>PROFILE</span>
+            <span>SWITCH SIGIL</span>
           </button>
         </div>
 
-        <!-- Dynamic Sanctum Decree / Prophecy Marquee Line -->
+        <!-- Dynamic Sanctum Decree / Prophecy Line -->
         <div class="mt-3 pt-2.5 border-t border-amber-400/20 flex items-center justify-between gap-2 text-[11px]">
           <span id="welcome-prophecy-text" class="text-cyan-200/90 italic truncate">"The leylines hum with anticipation. Step onto the threshold to bend reality."</span>
           <span class="font-mono-code text-[10px] text-amber-400/80 shrink-0">G0428</span>
