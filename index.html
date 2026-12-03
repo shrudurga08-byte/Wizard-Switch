@@ -3,51 +3,264 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wizard Switch</title>
+  <title>G0428: Wizard Switch</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main id="game-wrapper">
-    <div id="canvas-container">
-      <canvas id="game-canvas" width="960" height="540"></canvas>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
-      <!-- Dark-Fantasy HUD Overlay -->
-      <header id="hud-overlay" class="hud-hidden">
-        <!-- Left Cluster: Level & Score -->
-        <div class="hud-group hud-left">
-          <div class="hud-badge">
-            <span class="hud-label">REALM</span>
-            <span id="hud-level" class="hud-value">LVL 1 / 2</span>
-          </div>
-          <div class="hud-badge">
-            <span class="hud-label">SCORE</span>
-            <span id="hud-score" class="hud-value">0000</span>
-          </div>
+    <!-- LOADING SCREEN -->
+    <div id="screen-loading" class="overlay-screen active">
+      <div class="panel loading-panel">
+        <div class="arcane-emblem">✦</div>
+        <h1 class="game-title">WIZARD SWITCH</h1>
+        <p class="subtitle">G0428 • ARCANE TERRAIN TRANSMUTATION</p>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill"></div>
         </div>
-
-        <!-- Center Cluster: Countdown Timer & Active Spell -->
-        <div class="hud-group hud-center">
-          <div class="hud-badge timer-badge">
-            <span class="hud-label">TIME</span>
-            <span id="hud-timer" class="hud-value">60.0s</span>
-          </div>
-
-          <div id="hud-spell" class="hud-badge spell-badge spell-earth" title="Press [1], [2], [3] or [SPACE]">
-            <span class="hud-label">ACTIVE SPELL [SPACE]</span>
-            <span id="hud-spell-name" class="hud-value">EARTH / RAISE</span>
-          </div>
-        </div>
-
-        <!-- Right Cluster: Quick Restart -->
-        <div class="hud-group hud-right">
-          <button id="btn-restart" type="button" class="fantasy-btn" title="Restart Run (R)">
-            &#8635; RESTART
-          </button>
-        </div>
-      </header>
+        <p id="loading-text" class="loading-status">Attuning Elemental Leylines...</p>
+      </div>
     </div>
-  </main>
 
-  <script type="module" src="js/main.js"></script>
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="overlay-screen">
+      <div class="menu-layout">
+        <div class="title-block">
+          <span class="badge">FANTASY ACTION-PUZZLE</span>
+          <h1 class="game-title hero-title">WIZARD SWITCH</h1>
+          <p class="tagline">Shift between Terra, Aether &amp; Flux to reshape ancient ruins and conquer Malakor's Spire.</p>
+        </div>
+        <nav class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary">✦ NEW EXPEDITION</button>
+          <button id="btn-continue" class="btn btn-secondary">▶ CONTINUE JOURNEY</button>
+          <button id="btn-levels" class="btn btn-secondary">🗺 LEVEL SELECT</button>
+          <button id="btn-achievements" class="btn btn-secondary">🏆 ACHIEVEMENTS</button>
+          <button id="btn-settings" class="btn btn-secondary">⚙ SETTINGS</button>
+          <button id="btn-credits" class="btn btn-secondary">📜 CREDITS</button>
+          <button id="btn-exit" class="btn btn-danger">✕ EXIT SANCTUM</button>
+        </nav>
+        <div class="controls-strip">
+          <span><b>A/D / Arrows</b> Move</span>
+          <span><b>W / Space</b> Jump</span>
+          <span><b>1 / 2 / 3 / Q / Wheel</b> Switch Element</span>
+          <span><b>Click / J</b> Cast Spell</span>
+          <span><b>R</b> Restart</span>
+          <span><b>Esc / P</b> Pause</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="screen-levels" class="overlay-screen">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>SELECT REALM SECTOR</h2>
+          <button class="btn-icon close-modal" data-target="screen-menu">✕</button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div id="screen-achievements" class="overlay-screen">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>ARCANE ACHIEVEMENTS</h2>
+          <button class="btn-icon close-modal" data-target="screen-menu">✕</button>
+        </div>
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="screen-settings" class="overlay-screen">
+      <div class="panel medium-panel">
+        <div class="panel-header">
+          <h2>SANCTUM SETTINGS</h2>
+          <button id="btn-settings-back" class="btn-icon">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <label for="opt-music">Music Volume</label>
+            <input type="range" id="opt-music" min="0" max="100" value="55" />
+            <span id="val-music">55%</span>
+          </div>
+          <div class="setting-row">
+            <label for="opt-sfx">Sound Effects Volume</label>
+            <input type="range" id="opt-sfx" min="0" max="100" value="75" />
+            <span id="val-sfx">75%</span>
+          </div>
+          <div class="setting-row">
+            <label for="opt-difficulty">Difficulty Mode</label>
+            <select id="opt-difficulty">
+              <option value="apprentice">Apprentice (Forbearing)</option>
+              <option value="archmage" selected>Archmage (Standard Hard)</option>
+              <option value="cataclysm">Cataclysm (Master)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="opt-shake">Screen Shake &amp; Hitstop</label>
+            <input type="checkbox" id="opt-shake" checked />
+          </div>
+          <div class="setting-row">
+            <label>Display Mode</label>
+            <button id="btn-fullscreen" class="btn btn-small">Toggle Fullscreen</button>
+          </div>
+          <div class="setting-row">
+            <label>Save Progress</label>
+            <button id="btn-reset-save" class="btn btn-small btn-danger">Reset Save Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS -->
+    <div id="screen-credits" class="overlay-screen">
+      <div class="panel medium-panel">
+        <div class="panel-header">
+          <h2>CREDITS &amp; ARCHITECTURE</h2>
+          <button class="btn-icon close-modal" data-target="screen-menu">✕</button>
+        </div>
+        <div class="credits-body">
+          <p><strong>G0428: WIZARD SWITCH</strong> — Fantasy Terrain-Altering Action-Puzzle</p>
+          <p><strong>Core Mechanic:</strong> Tri-Elemental Spell Switching (Terra, Aether, Flux) with synchronized conduit transmutation.</p>
+          <p><strong>Engine:</strong> Custom 60 FPS HTML5 Canvas 2D Engine, Procedural Vector/Pixel Hybrid Rendering, &amp; Web Audio Synthesizer.</p>
+          <p><strong>Controls:</strong> Keyboard + Mouse Aiming + Gamepad API Support.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="screen-pause" class="overlay-screen">
+      <div class="panel small-panel">
+        <h2>SPELLWORK PAUSED</h2>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary">▶ RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">↻ RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="btn btn-secondary">⚙ SETTINGS</button>
+          <button id="btn-pause-menu" class="btn btn-danger">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE / VICTORY -->
+    <div id="screen-victory" class="overlay-screen">
+      <div class="panel medium-panel victory-panel">
+        <span id="victory-badge" class="badge">SECTOR STABILIZED</span>
+        <h2 id="victory-title">LEVEL COMPLETE</h2>
+        <div id="victory-stars" class="stars-display">★ ★ ★</div>
+        <div class="stats-summary">
+          <div><span>Time Elapsed</span><strong id="vic-time">00:00</strong></div>
+          <div><span>Astral Shards</span><strong id="vic-shards">0 / 0</strong></div>
+          <div><span>Spells Cast</span><strong id="vic-casts">0</strong></div>
+          <div><span>Total Score</span><strong id="vic-score">0</strong></div>
+        </div>
+        <div class="menu-buttons horizontal">
+          <button id="btn-next-level" class="btn btn-primary">NEXT REALM ▶</button>
+          <button id="btn-vic-restart" class="btn btn-secondary">↻ REPLAY</button>
+          <button id="btn-vic-menu" class="btn btn-secondary">⌂ MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="screen-gameover" class="overlay-screen">
+      <div class="panel small-panel gameover-panel">
+        <span class="badge danger">ESSENCE SHATTERED</span>
+        <h2 id="gameover-title">CONDUIT COLLAPSED</h2>
+        <p id="gameover-reason" class="reason-text">Your wizard fell into the astral void.</p>
+        <div class="menu-buttons">
+          <button id="btn-go-restart" class="btn btn-primary">↻ TRY AGAIN (R)</button>
+          <button id="btn-go-menu" class="btn btn-secondary">⌂ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXIT SCREEN -->
+    <div id="screen-exit" class="overlay-screen">
+      <div class="panel small-panel">
+        <h2>SANCTUM SEALED</h2>
+        <p class="reason-text">Your progress is etched in the Astral Ledger. Safe travels, Archmage.</p>
+        <button id="btn-reenter" class="btn btn-primary">✦ RE-ENTER SANCTUM</button>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top-left">
+        <div class="hud-card">
+          <div class="hud-label">ESSENCE HP</div>
+          <div id="hud-hearts" class="hearts-row"></div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">MANA</div>
+          <div class="mana-bar-wrap">
+            <div id="hud-mana-fill" class="mana-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="hud-card center-card">
+          <div id="hud-level-name" class="level-title-hud">LEVEL 1: THE ASTRAL SANCTUM</div>
+          <div class="hud-subrow">
+            <span id="hud-timer">⏱ 02:30</span>
+            <span>•</span>
+            <span id="hud-shards">💎 0/3</span>
+            <span>•</span>
+            <span id="hud-score">✦ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="hud-btn-restart" class="hud-icon-btn" title="Restart Level (R)">↻</button>
+        <button id="hud-btn-pause" class="hud-icon-btn" title="Pause (Esc)">❚❚</button>
+      </div>
+
+      <!-- ELEMENT SWITCH BAR -->
+      <div class="hud-bottom-center">
+        <div class="spell-dock">
+          <div class="spell-slot active" data-elem="terra" id="slot-terra">
+            <span class="key-hint">1</span>
+            <span class="elem-icon">🪨</span>
+            <span class="elem-name">TERRA</span>
+          </div>
+          <div class="spell-slot" data-elem="aether" id="slot-aether">
+            <span class="key-hint">2</span>
+            <span class="elem-icon">🌀</span>
+            <span class="elem-name">AETHER</span>
+          </div>
+          <div class="spell-slot" data-elem="flux" id="slot-flux">
+            <span class="key-hint">3</span>
+            <span class="elem-icon">⚡</span>
+            <span class="elem-name">FLUX</span>
+          </div>
+        </div>
+        <div id="hud-objective-banner" class="objective-banner">
+          Cast TERRA [1] on the glowing crystal bridge to solidify a path!
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENT TOAST -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <!-- Modular Game Scripts -->
+  <script src="scripts/01_constants.js"></script>
+  <script src="scripts/02_audio.js"></script>
+  <script src="scripts/03_storage.js"></script>
+  <script src="scripts/04_levels.js"></script>
+  <script src="scripts/05_particles.js"></script>
+  <script src="scripts/06_spells.js"></script>
+  <script src="scripts/07_enemies.js"></script>
+  <script src="scripts/08_boss.js"></script>
+  <script src="scripts/09_player.js"></script>
+  <script src="scripts/10_physics.js"></script>
+  <script src="scripts/11_renderer.js"></script>
+  <script src="scripts/12_ui.js"></script>
+  <script src="scripts/13_main.js"></script>
 </body>
 </html>
