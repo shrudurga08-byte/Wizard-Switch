@@ -1,5 +1,5 @@
 /* =========================================================
-   1. CREST CONFIGURATIONS (UI THEME + IN-GAME PHYSICS BUFFS)
+   1. CREST CONFIGURATIONS + CUSTOM ANIMATED CARTOON AVATARS
    ========================================================= */
 const CREST_DATA = {
   "solid-mist": {
@@ -11,12 +11,43 @@ const CREST_DATA = {
     power: "68%",
     buttonText: "ENTER REALM WITH SOLID-MIST",
     accentHex: "#e2e8f0",
+    secondaryHex: "#94a3b8",
     glowHex: "rgba(226, 232, 240, 0.45)",
     moveSpeed: 4.4,
     jumpForce: -11.8,
     manaDrain: 0.35,
     manaRegen: 0.55,
     updraftLift: -0.65,
+    cartoonName: "Zephyr, The Cloud-Dreamer",
+    cartoonMood: "Drifts half-asleep between silver mist and moonlit crystal.",
+    cartoonSVG: `
+      <svg viewBox="0 0 140 140" width="124" height="124" xmlns="http://www.w3.org/2000/svg">
+        <!-- Soft Moon Halo -->
+        <circle cx="70" cy="70" r="54" fill="rgba(226,232,240,0.08)" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.5"/>
+        <!-- Cloud Tail / Vapor Base -->
+        <path d="M42 104 Q32 118 52 122 Q70 128 88 122 Q108 118 98 104 Z" fill="#cbd5e1" opacity="0.75"/>
+        <!-- Flowing Dream Cloak -->
+        <path d="M44 64 L34 106 Q70 116 106 106 L96 64 Z" fill="#475569" stroke="#e2e8f0" stroke-width="2"/>
+        <!-- Wizard Head -->
+        <circle cx="70" cy="56" r="19" fill="#f8fafc"/>
+        <!-- Dreamy Half-Closed Eyes & Blush -->
+        <path d="M60 56 Q64 60 68 56" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M73 56 Q77 60 81 56" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="58" cy="61" r="3" fill="#94a3b8" opacity="0.6"/>
+        <circle cx="82" cy="61" r="3" fill="#94a3b8" opacity="0.6"/>
+        <!-- Droopy Cloud Wizard Hat with Crescent Moon -->
+        <path d="M44 46 Q70 10 98 44 Q112 46 108 54 Q94 48 86 46 Q68 52 44 46 Z" fill="#94a3b8" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="70" cy="30" r="4" fill="#f8fafc"/>
+        <!-- Floating Cloud Wisp Familiar -->
+        <g class="cartoon-familiar-orbit">
+          <circle cx="114" cy="42" r="10" fill="#e2e8f0" opacity="0.9"/>
+          <circle cx="108" cy="45" r="7" fill="#cbd5e1"/>
+          <circle cx="120" cy="45" r="7" fill="#cbd5e1"/>
+          <circle cx="112" cy="42" r="1.6" fill="#0f172a"/>
+          <circle cx="117" cy="42" r="1.6" fill="#0f172a"/>
+        </g>
+      </svg>
+    `,
     topics: [
       { name: "Spectral Condensation", desc: "Shift body density between solid crystal and weightless fog." },
       { name: "Mirage Refraction", desc: "Pass straight through glowing Phase Gates while in Mist state." },
@@ -32,12 +63,39 @@ const CREST_DATA = {
     power: "96%",
     buttonText: "ENTER REALM WITH EMBER-FORGE",
     accentHex: "#fb923c",
+    secondaryHex: "#ea580c",
     glowHex: "rgba(249, 115, 22, 0.5)",
     moveSpeed: 4.1,
     jumpForce: -11.5,
     manaDrain: 0.52,
     manaRegen: 0.65,
     updraftLift: -0.48,
+    cartoonName: "Ignis, The Cinder-Imp",
+    cartoonMood: "Fiery chibi pyromancer ready to detonate obsidian runes.",
+    cartoonSVG: `
+      <svg viewBox="0 0 140 140" width="124" height="124" xmlns="http://www.w3.org/2000/svg">
+        <!-- Flame Aura -->
+        <path d="M70 14 Q98 42 94 78 Q106 96 70 122 Q34 96 46 78 Q42 42 70 14 Z" fill="rgba(249,115,22,0.22)"/>
+        <!-- Heavy Forge Armor Cloak -->
+        <polygon points="42,66 98,66 108,114 32,114" fill="#7c2d12" stroke="#fb923c" stroke-width="2.2"/>
+        <!-- Cartoon Head -->
+        <circle cx="70" cy="58" r="19" fill="#ffedd5"/>
+        <!-- Determined Fierce Eyes -->
+        <polygon points="57,54 67,58 57,61" fill="#9a3412"/>
+        <polygon points="83,54 73,58 83,61" fill="#9a3412"/>
+        <!-- Horned Pyromancer Hood -->
+        <path d="M46 48 L70 16 L94 48 Z" fill="#ea580c" stroke="#fdba74" stroke-width="2"/>
+        <path d="M48 44 Q34 32 42 22 Q50 32 54 40" fill="#fb923c"/>
+        <path d="M92 44 Q106 32 98 22 Q90 32 86 40" fill="#fb923c"/>
+        <!-- Bouncing Fireball Familiar -->
+        <g class="cartoon-familiar-orbit">
+          <path d="M114 26 Q125 40 114 52 Q103 40 114 26 Z" fill="#f97316"/>
+          <circle cx="114" cy="42" r="7" fill="#fef08a"/>
+          <circle cx="111" cy="41" r="1.5" fill="#7c2d12"/>
+          <circle cx="117" cy="41" r="1.5" fill="#7c2d12"/>
+        </g>
+      </svg>
+    `,
     topics: [
       { name: "Thermal Detonation", desc: "Activate heavy Arcane Pressure Runes in Solid form." },
       { name: "Cinder Dash", desc: "Leaves burning ember trails while traversing chambers." },
@@ -53,12 +111,37 @@ const CREST_DATA = {
     power: "76%",
     buttonText: "ENTER REALM WITH AETHER-PULSE",
     accentHex: "#22d3ee",
+    secondaryHex: "#0891b2",
     glowHex: "rgba(34, 211, 238, 0.5)",
     moveSpeed: 5.4,
     jumpForce: -12.0,
     manaDrain: 0.48,
     manaRegen: 0.85,
     updraftLift: -0.52,
+    cartoonName: "Voltix, The Chrono-Kid",
+    cartoonMood: "Hyper-charged techno-mage zipping through lightning circuits.",
+    cartoonSVG: `
+      <svg viewBox="0 0 140 140" width="124" height="124" xmlns="http://www.w3.org/2000/svg">
+        <!-- Electric Orbit Ring -->
+        <ellipse cx="70" cy="84" rx="46" ry="14" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 5"/>
+        <!-- Cyber Tunic -->
+        <path d="M46 68 L94 68 L102 112 L38 112 Z" fill="#0e7490" stroke="#67e8f9" stroke-width="2"/>
+        <polygon points="70,74 63,90 71,90 66,104 79,86 71,86" fill="#ecfeff"/>
+        <!-- Cartoon Head -->
+        <circle cx="70" cy="56" r="18" fill="#ecfeff"/>
+        <!-- Glowing Cyber Visor -->
+        <rect x="53" y="50" width="34" height="10" rx="5" fill="#083344" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="62" cy="55" r="2.5" fill="#22d3ee"/>
+        <circle cx="78" cy="55" r="2.5" fill="#22d3ee"/>
+        <!-- Spiky Lightning Mage Hat -->
+        <polygon points="44,46 70,14 96,46" fill="#06b6d4" stroke="#ecfeff" stroke-width="2"/>
+        <!-- Hovering Volt Drone Familiar -->
+        <g class="cartoon-familiar-orbit">
+          <circle cx="114" cy="40" r="9" fill="#083344" stroke="#22d3ee" stroke-width="2.5"/>
+          <circle cx="114" cy="40" r="4" fill="#67e8f9"/>
+        </g>
+      </svg>
+    `,
     topics: [
       { name: "Arcane Velocity", desc: "Superior sprint speed across collapsing chambers." },
       { name: "Capacitor Surge", desc: "Rapidly recharges Phase Energy upon returning to Solid." },
@@ -74,12 +157,40 @@ const CREST_DATA = {
     power: "84%",
     buttonText: "ENTER REALM WITH VERDANT-ROOT",
     accentHex: "#6ee7b7",
+    secondaryHex: "#10b981",
     glowHex: "rgba(52, 211, 153, 0.45)",
     moveSpeed: 4.3,
     jumpForce: -13.2,
     manaDrain: 0.45,
     manaRegen: 0.60,
     updraftLift: -0.55,
+    cartoonName: "Sylva, The Sprout-Druid",
+    cartoonMood: "Playful forest spirit leaping across ancient mossy monoliths.",
+    cartoonSVG: `
+      <svg viewBox="0 0 140 140" width="124" height="124" xmlns="http://www.w3.org/2000/svg">
+        <!-- Leaf Aura -->
+        <circle cx="70" cy="72" r="50" fill="rgba(52,211,153,0.12)"/>
+        <!-- Mossy Cloak -->
+        <path d="M44 66 Q70 60 96 66 L104 114 Q70 120 36 114 Z" fill="#065f46" stroke="#6ee7b7" stroke-width="2"/>
+        <!-- Cartoon Head -->
+        <circle cx="70" cy="56" r="18" fill="#ecfdf5"/>
+        <!-- Happy Cheerful Eyes -->
+        <circle cx="63" cy="55" r="2.8" fill="#064e3b"/>
+        <circle cx="77" cy="55" r="2.8" fill="#064e3b"/>
+        <path d="M66 61 Q70 65 74 61" stroke="#064e3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Leafy Druid Hood & Sprout -->
+        <path d="M46 48 Q70 16 94 48 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+        <path d="M70 20 Q60 8 54 16 Q64 22 70 20 Z" fill="#6ee7b7"/>
+        <path d="M70 20 Q80 8 86 16 Q76 22 70 20 Z" fill="#34d399"/>
+        <!-- Floating Sprout Sprite Familiar -->
+        <g class="cartoon-familiar-orbit">
+          <circle cx="114" cy="44" r="8" fill="#a7f3d0"/>
+          <path d="M114 36 Q110 26 105 31 Q110 36 114 36 Z" fill="#10b981"/>
+          <circle cx="111" cy="43" r="1.4" fill="#064e3b"/>
+          <circle cx="117" cy="43" r="1.4" fill="#064e3b"/>
+        </g>
+      </svg>
+    `,
     topics: [
       { name: "Canopy Leap", desc: "Enhanced vertical jump reach across elevated ledges." },
       { name: "Monolith Anchor", desc: "Precise air control while switching states mid-leap." },
@@ -121,7 +232,6 @@ let currentPlayer = null;
 let unlockedSectorCount = 1;
 
 function switchScreen(targetScreenId) {
-  // Stop active game loop if navigating away from playScreen
   if (targetScreenId !== "playScreen" && gameRunning) {
     gameRunning = false;
     clearInterval(timerIntervalId);
@@ -149,13 +259,8 @@ navButtons.forEach((btn) => {
   });
 });
 
-navGuideBtn.addEventListener("click", () => {
-  guideModal.classList.remove("hidden");
-});
-
-closeGuideBtn.addEventListener("click", () => {
-  guideModal.classList.add("hidden");
-});
+navGuideBtn.addEventListener("click", () => guideModal.classList.remove("hidden"));
+closeGuideBtn.addEventListener("click", () => guideModal.classList.add("hidden"));
 
 function completeLogin(username, rank) {
   currentPlayer = { username, rank };
@@ -202,7 +307,6 @@ logoutBtn.addEventListener("click", () => {
   switchScreen("loginScreen");
 });
 
-// Auto-restore session if player previously logged in
 window.addEventListener("DOMContentLoaded", () => {
   const saved = localStorage.getItem("wizardSwitchUser");
   if (saved) {
@@ -216,11 +320,12 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 /* =========================================================
-   3. FRONT PAGE CREST SELECTION LOGIC
+   3. FRONT PAGE CREST SELECTION & CARTOON STAGE LOGIC
    ========================================================= */
 const bodyEl = document.body;
 const crestCards = document.querySelectorAll(".crest-card");
 const orderCodeEl = document.getElementById("orderCode");
+const crestCartoonStage = document.getElementById("crestCartoonStage");
 const arcaneTitleEl = document.getElementById("arcaneTitle");
 const arcaneSubtitleEl = document.getElementById("arcaneSubtitle");
 const topicListEl = document.getElementById("topicList");
@@ -242,6 +347,18 @@ function applyCrestTheme(themeKey) {
   statSpeedEl.style.width = data.speed;
   statPowerEl.style.width = data.power;
   confirmCrestBtn.textContent = data.buttonText;
+
+  // Render Theme-Specific Animated Cartoon Character & Familiar
+  crestCartoonStage.innerHTML = `
+    <div class="cartoon-svg-wrap">
+      ${data.cartoonSVG}
+    </div>
+    <div class="cartoon-caption-box">
+      <span class="cartoon-badge">CREST AVATAR</span>
+      <h3 class="cartoon-character-name">${data.cartoonName}</h3>
+      <p class="cartoon-character-mood">${data.cartoonMood}</p>
+    </div>
+  `;
 
   topicListEl.innerHTML = data.topics
     .map(
@@ -445,6 +562,7 @@ let gamePaused = false;
 let animationFrameId = null;
 let timerIntervalId = null;
 let timeRemaining = 120;
+let frameTick = 0;
 
 let activeLevel = null;
 let particles = [];
@@ -454,10 +572,11 @@ const keys = { left: false, right: false, up: false };
 const player = {
   x: 70,
   y: 410,
-  w: 28,
-  h: 40,
+  w: 30,
+  h: 42,
   vx: 0,
   vy: 0,
+  facing: 1,
   grounded: false,
   isMist: false,
   mana: 100
@@ -481,6 +600,7 @@ function startLevel(index) {
   player.y = activeLevel.spawn.y;
   player.vx = 0;
   player.vy = 0;
+  player.facing = 1;
   player.grounded = false;
   player.isMist = false;
   player.mana = 100;
@@ -553,8 +673,14 @@ function updateTimerDisplay() {
 window.addEventListener("keydown", (e) => {
   if (screens.playScreen.classList.contains("hidden")) return;
 
-  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
-  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+  if (e.code === "ArrowLeft" || e.code === "KeyA") {
+    keys.left = true;
+    player.facing = -1;
+  }
+  if (e.code === "ArrowRight" || e.code === "KeyD") {
+    keys.right = true;
+    player.facing = 1;
+  }
   if (e.code === "ArrowUp" || e.code === "KeyW") {
     keys.up = true;
     if (player.grounded && gameRunning && !gamePaused) {
@@ -624,6 +750,7 @@ function getSolidColliders() {
 }
 
 function updatePhysics() {
+  frameTick++;
   const crest = CREST_DATA[lockedCrest];
 
   if (player.isMist) {
@@ -704,7 +831,7 @@ function updatePhysics() {
     }
   }
 
-  if (Math.random() < (player.isMist ? 0.7 : 0.25)) {
+  if (Math.random() < (player.isMist ? 0.75 : 0.28)) {
     particles.push({
       x: player.x + player.w / 2 + (Math.random() - 0.5) * 14,
       y: player.y + player.h / 2 + (Math.random() - 0.5) * 20,
@@ -748,7 +875,6 @@ function handleLevelComplete() {
   gameRunning = false;
   clearInterval(timerIntervalId);
 
-  // Unlock next sector and save progress
   if (currentLevelIdx + 2 > unlockedSectorCount && currentLevelIdx + 1 < LEVELS.length) {
     unlockedSectorCount = currentLevelIdx + 2;
     if (currentPlayer) {
@@ -793,8 +919,106 @@ function triggerGameOver(tag, desc) {
 }
 
 /* =========================================================
-   8. RENDERING ENGINE
+   8. RENDERING ENGINE (WITH CREST CARTOON CHARACTER & FAMILIAR)
    ========================================================= */
+function drawCartoonWizard(crest) {
+  const cx = player.x + player.w / 2;
+  const bob = Math.sin(frameTick * 0.14) * (player.isMist ? 3 : 1.2);
+  const py = player.y + bob;
+
+  ctx.save();
+  if (player.isMist) {
+    ctx.globalAlpha = 0.56;
+    ctx.shadowColor = crest.accentHex;
+    ctx.shadowBlur = 22;
+  }
+
+  // Cartoon Cloak Body
+  ctx.fillStyle = crest.secondaryHex;
+  ctx.beginPath();
+  ctx.moveTo(player.x + 4, py + 18);
+  ctx.lineTo(player.x + player.w - 4, py + 18);
+  ctx.lineTo(player.x + player.w + 2, py + player.h);
+  ctx.lineTo(player.x - 2, py + player.h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Chibi Cartoon Head
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.arc(cx, py + 15, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crest-Specific Cartoon Hat / Accessories
+  ctx.fillStyle = crest.accentHex;
+  if (lockedCrest === "solid-mist") {
+    // Cloud Wizard Hat + Mist Puffs
+    ctx.beginPath();
+    ctx.moveTo(cx - 13, py + 9);
+    ctx.quadraticCurveTo(cx, py - 12, cx + 14, py + 9);
+    ctx.closePath();
+    ctx.fill();
+  } else if (lockedCrest === "ember-forge") {
+    // Horned Pyromancer Hood
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, py + 10);
+    ctx.lineTo(cx, py - 10);
+    ctx.lineTo(cx + 12, py + 10);
+    ctx.closePath();
+    ctx.fill();
+  } else if (lockedCrest === "aether-pulse") {
+    // Cyber Visor + Volt Crest
+    ctx.fillRect(cx - 10, py + 11, 20, 5);
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, py + 8);
+    ctx.lineTo(cx, py - 10);
+    ctx.lineTo(cx + 10, py + 8);
+    ctx.closePath();
+    ctx.fill();
+  } else if (lockedCrest === "verdant-root") {
+    // Forest Druid Hood + Sprout Leaves
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, py + 10);
+    ctx.lineTo(cx, py - 9);
+    ctx.lineTo(cx + 12, py + 10);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Expressive Cartoon Eyes (shift slightly toward facing direction)
+  const eyeOffset = player.facing * 2;
+  ctx.fillStyle = "#060911";
+  if (lockedCrest === "solid-mist" && player.isMist) {
+    // Dreamy crescent eyes in Mist form
+    ctx.strokeStyle = "#060911";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cx - 3 + eyeOffset, py + 15, 2.2, 0, Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 4 + eyeOffset, py + 15, 2.2, 0, Math.PI);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(cx - 3 + eyeOffset, py + 15, 2, 0, Math.PI * 2);
+    ctx.arc(cx + 4 + eyeOffset, py + 15, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Floating Mini Cartoon Familiar Companion
+  const famX = cx - player.facing * 20;
+  const famY = py + 4 + Math.cos(frameTick * 0.16) * 4;
+  ctx.fillStyle = crest.accentHex;
+  ctx.beginPath();
+  ctx.arc(famX, famY, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#060911";
+  ctx.fillRect(famX - 2, famY - 1, 1.5, 1.5);
+  ctx.fillRect(famX + 1, famY - 1, 1.5, 1.5);
+
+  ctx.restore();
+}
+
 function renderScene() {
   const crest = CREST_DATA[lockedCrest];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -901,31 +1125,7 @@ function renderScene() {
     ctx.restore();
   });
 
-  ctx.save();
-  if (player.isMist) {
-    ctx.globalAlpha = 0.52;
-    ctx.shadowColor = crest.accentHex;
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = crest.accentHex;
-    ctx.beginPath();
-    ctx.roundRect(player.x, player.y, player.w, player.h, 14);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = crest.accentHex;
-    ctx.fillRect(player.x, player.y + 10, player.w, player.h - 10);
-
-    ctx.beginPath();
-    ctx.moveTo(player.x - 4, player.y + 12);
-    ctx.lineTo(player.x + player.w / 2, player.y - 8);
-    ctx.lineTo(player.x + player.w + 4, player.y + 12);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#060911";
-    ctx.fillRect(player.x + 7, player.y + 18, 4, 4);
-    ctx.fillRect(player.x + 17, player.y + 18, 4, 4);
-  }
-  ctx.restore();
+  drawCartoonWizard(crest);
 }
 
 function gameLoop() {
