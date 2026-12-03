@@ -8,15 +8,51 @@
   'use strict';
 
   /* ==========================================================================
-   * 1. STORAGE & PROGRESSION MANAGER (WITH WIZARD LOGIN PROFILE)
+   * 1. STORAGE & WIZARD SWITCH CREST DEFINITIONS
    * ========================================================================== */
-  const STORAGE_KEY = 'g0428_wizard_switch_save_v2';
+  const STORAGE_KEY = 'g0428_wizard_switch_save_v3';
 
-  const CREST_ICONS = {
-    aether: '🔮',
-    pyro: '🔥',
-    chrono: '⏳',
-    astral: '⚡'
+  const CREST_CONFIG = {
+    phase: {
+      symbol: '◈',
+      tag: 'AETHER PHASE SPECIALIST',
+      perk: 'Shifts solid stone and ethereal bridges across dimensional planes.',
+      defaultTitle: 'Phase Walker',
+      borderClass: 'border-cyan-400/60',
+      bgClass: 'from-cyan-950/60 via-slate-900/90 to-indigo-950/60',
+      orbClass: 'border-cyan-400 bg-cyan-500/20 text-cyan-200 shadow-[0_0_22px_rgba(34,211,238,0.5)]',
+      tagClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30'
+    },
+    transmute: {
+      symbol: '❖',
+      tag: 'MAGMA & FROST ALCHEMIST',
+      perk: 'Freezes scorching magma pits into glacial ice bridges in a single cast.',
+      defaultTitle: 'Frostfire Alchemist',
+      borderClass: 'border-orange-400/60',
+      bgClass: 'from-orange-950/60 via-slate-900/90 to-red-950/60',
+      orbClass: 'border-orange-400 bg-orange-500/20 text-orange-200 shadow-[0_0_22px_rgba(251,146,60,0.5)]',
+      tagClass: 'bg-orange-500/20 text-orange-300 border-orange-400/30'
+    },
+    levitate: {
+      symbol: '▲',
+      tag: 'GRAVITY MONOLITH WEAVER',
+      perk: 'Reverses gravity on heavy runic blocks to ascend towers or crush foes.',
+      defaultTitle: 'Gravity Architect',
+      borderClass: 'border-fuchsia-400/60',
+      bgClass: 'from-fuchsia-950/60 via-slate-900/90 to-purple-950/60',
+      orbClass: 'border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200 shadow-[0_0_22px_rgba(232,121,249,0.5)]',
+      tagClass: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/30'
+    },
+    sovereign: {
+      symbol: '✦',
+      tag: 'TRI-SPELL GRAND SOVEREIGN',
+      perk: 'Commands Phase, Transmute, and Levitate in seamless arcane harmony.',
+      defaultTitle: 'Rift Sovereign',
+      borderClass: 'border-amber-400/60',
+      bgClass: 'from-amber-950/60 via-slate-900/90 to-purple-950/60',
+      orbClass: 'border-amber-400 bg-amber-500/20 text-amber-200 shadow-[0_0_22px_rgba(251,191,36,0.5)]',
+      tagClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+    }
   };
 
   const PROPHECIES = [
@@ -47,8 +83,8 @@
         profile: {
           loggedIn: false,
           name: '',
-          title: 'Aether Weaver',
-          crest: 'aether'
+          title: 'Phase Walker',
+          crest: 'phase'
         },
         unlockedLevel: 1,
         levels: {
@@ -896,7 +932,7 @@
   }
 
   /* ==========================================================================
-   * 6. ENTITY, SPELL PROJECTILE, ENEMY AI & BOSS SYSTEM
+   * 6. ENTITY & SPELL PROJECTILE SYSTEM
    * ========================================================================== */
   class SpellProjectile {
     constructor(x, y, vx, vy, spellType, color) {
@@ -1216,7 +1252,7 @@
       this.score = 0;
       this.castsCount = 0;
       this.shardsCollected = 0;
-      this.selectedCrest = this.storage.data.profile.crest || 'aether';
+      this.selectedCrest = this.storage.data.profile.crest || 'phase';
 
       this.camera = { x: 0, y: 0, shake: 0 };
       this.worldTime = 0;
@@ -1235,7 +1271,7 @@
       this.resizeCanvas();
       this.refreshMenuUI();
 
-      // Transition from Loading Screen to Login Profile or Welcome Board Menu
+      // Transition from Loading Screen to Wizard Switch Profile Gate or Welcome Board Menu
       setTimeout(() => {
         const loader = document.getElementById('screen-loading');
         loader.classList.add('opacity-0', 'pointer-events-none');
@@ -1253,21 +1289,49 @@
     openProfileLogin() {
       const prof = this.storage.data.profile;
       document.getElementById('login-wizard-name').value = prof.name || '';
-      document.getElementById('login-wizard-title').value = prof.title || 'Aether Weaver';
-      this.selectLoginCrest(prof.crest || 'aether');
+      document.getElementById('login-wizard-title').value = prof.title || 'Phase Walker';
+      this.selectLoginCrest(prof.crest || 'phase', false);
+      this.updateLoginPreview();
       document.getElementById('screen-login').classList.remove('hidden');
       setTimeout(() => document.getElementById('login-wizard-name').focus(), 100);
     }
 
-    selectLoginCrest(crestKey) {
-      this.selectedCrest = crestKey;
+    selectLoginCrest(crestKey, syncTitle = true) {
+      this.selectedCrest = CREST_CONFIG[crestKey] ? crestKey : 'phase';
       document.querySelectorAll('.crest-option').forEach((btn) => {
-        if (btn.dataset.crest === crestKey) {
+        if (btn.dataset.crest === this.selectedCrest) {
           btn.classList.add('selected-crest');
         } else {
           btn.classList.remove('selected-crest');
         }
       });
+
+      if (syncTitle) {
+        const cfg = CREST_CONFIG[this.selectedCrest];
+        document.getElementById('login-wizard-title').value = cfg.defaultTitle;
+      }
+      this.updateLoginPreview();
+    }
+
+    updateLoginPreview() {
+      const cfg = CREST_CONFIG[this.selectedCrest] || CREST_CONFIG.phase;
+      const nameInput = document.getElementById('login-wizard-name').value.trim();
+      const titleInput = document.getElementById('login-wizard-title').value;
+
+      const card = document.getElementById('login-preview-card');
+      card.className = `mb-5 rounded-2xl p-3.5 border ${cfg.borderClass} bg-gradient-to-r ${cfg.bgClass} flex items-center gap-3.5 transition-all duration-300`;
+
+      const orb = document.getElementById('preview-crest-orb');
+      orb.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 border-2 ${cfg.orbClass} transition-all duration-300`;
+      orb.textContent = cfg.symbol;
+
+      const tag = document.getElementById('preview-specialty-tag');
+      tag.className = `text-[10px] font-mono-code font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${cfg.tagClass}`;
+      tag.textContent = cfg.tag;
+
+      document.getElementById('preview-wizard-name').textContent = nameInput || 'Archmage';
+      document.getElementById('preview-wizard-title').textContent = titleInput;
+      document.getElementById('preview-crest-perk').textContent = cfg.perk;
     }
 
     submitProfileLogin() {
@@ -1282,7 +1346,7 @@
         crest: this.selectedCrest
       };
       this.storage.save();
-      this.audio.playSpell('phase');
+      this.audio.playSpell(this.selectedCrest === 'transmute' ? 'element' : this.selectedCrest === 'levitate' ? 'gravity' : 'phase');
       this.refreshMenuUI();
 
       document.getElementById('screen-login').classList.add('hidden');
@@ -1338,7 +1402,10 @@
       document.getElementById('hud-overlay').classList.remove('hidden');
       document.getElementById('hud-level-badge').textContent = this.level.chapter;
       document.getElementById('hud-level-title').textContent = this.level.title;
-      this.selectSpell('phase');
+
+      // Start with spell aligned to player's chosen crest
+      const crestSpellMap = { phase: 'phase', transmute: 'element', levitate: 'gravity', sovereign: 'phase' };
+      this.selectSpell(crestSpellMap[this.storage.data.profile.crest] || 'phase');
       this.updateHUD();
       this.state = 'PLAYING';
     }
@@ -2066,13 +2133,16 @@
     }
 
     refreshMenuUI() {
-      const prof = this.storage.data.profile || { name: 'Archmage', title: 'Aether Weaver', crest: 'aether' };
+      const prof = this.storage.data.profile || { name: 'Archmage', title: 'Phase Walker', crest: 'phase' };
+      const cfg = CREST_CONFIG[prof.crest] || CREST_CONFIG.phase;
       const unlocked = this.storage.data.unlockedLevel;
 
       // Update Welcome Board
       document.getElementById('welcome-player-name').textContent = prof.name || 'Archmage';
-      document.getElementById('welcome-player-title').textContent = prof.title || 'Aether Weaver';
-      document.getElementById('welcome-crest-icon').textContent = CREST_ICONS[prof.crest] || '🔮';
+      document.getElementById('welcome-player-title').textContent = prof.title || cfg.defaultTitle;
+      const crestIconEl = document.getElementById('welcome-crest-icon');
+      crestIconEl.textContent = cfg.symbol;
+      crestIconEl.className = `w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0 border-2 ${cfg.orbClass}`;
 
       const totalShards = Object.values(this.storage.data.levels).reduce((sum, l) => sum + (l.shards || 0), 0);
       document.getElementById('welcome-total-shards').textContent = `${totalShards}/12 Shards`;
@@ -2132,12 +2202,21 @@
     bindEvents() {
       window.addEventListener('resize', () => this.resizeCanvas());
 
-      // Login Profile Interactions
+      // Login Profile Live Preview & Crest Selection
       document.querySelectorAll('.crest-option').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.audio.playUiClick();
-          this.selectLoginCrest(btn.dataset.crest);
+          this.selectLoginCrest(btn.dataset.crest, true);
         });
+      });
+
+      document.getElementById('login-wizard-name').addEventListener('input', () => {
+        this.updateLoginPreview();
+      });
+
+      document.getElementById('login-wizard-title').addEventListener('change', () => {
+        this.audio.playUiClick();
+        this.updateLoginPreview();
       });
 
       document.getElementById('login-btn-submit').addEventListener('click', () => {
