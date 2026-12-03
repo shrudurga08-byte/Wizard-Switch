@@ -50,8 +50,8 @@ canvas#gameCanvas {
 
 /* Unique Astral Sanctum Welcome Board Styling */
 .welcome-board-banner {
-  background: linear-gradient(135deg, rgba(49, 29, 92, 0.85) 0%, rgba(17, 24, 54, 0.94) 50%, rgba(67, 36, 18, 0.75) 100%);
-  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.38) 0%, rgba(17, 24, 54, 0.94) 50%, rgba(146, 64, 14, 0.42) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(168, 85, 247, 0.22);
 }
 
@@ -62,7 +62,7 @@ canvas#gameCanvas {
   left: -100%;
   width: 60%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.12), transparent);
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), transparent);
   animation: boardShimmer 5s infinite ease-in-out;
   pointer-events: none;
 }
@@ -72,18 +72,36 @@ canvas#gameCanvas {
   45%, 100% { left: 160%; }
 }
 
+/* Distinct Wizard Switch Crest Cards */
 .crest-option {
-  transition: all 0.18s ease;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .crest-option:hover {
-  transform: translateY(-2px);
-  background: rgba(49, 46, 129, 0.65);
+  transform: translateY(-3px);
 }
-.crest-option.selected-crest {
-  background: linear-gradient(180deg, rgba(88, 28, 135, 0.7), rgba(30, 27, 75, 0.95));
+.crest-phase.selected-crest {
+  background: linear-gradient(160deg, rgba(8, 145, 178, 0.45), rgba(15, 23, 42, 0.95));
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.45);
+  transform: translateY(-2px) scale(1.03);
+}
+.crest-transmute.selected-crest {
+  background: linear-gradient(160deg, rgba(234, 88, 12, 0.45), rgba(15, 23, 42, 0.95));
+  border: 2px solid #fb923c;
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.45);
+  transform: translateY(-2px) scale(1.03);
+}
+.crest-levitate.selected-crest {
+  background: linear-gradient(160deg, rgba(192, 38, 211, 0.45), rgba(15, 23, 42, 0.95));
+  border: 2px solid #e879f9;
+  box-shadow: 0 0 20px rgba(232, 121, 249, 0.45);
+  transform: translateY(-2px) scale(1.03);
+}
+.crest-sovereign.selected-crest {
+  background: linear-gradient(160deg, rgba(217, 119, 6, 0.45), rgba(15, 23, 42, 0.95));
   border: 2px solid #fbbf24;
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
-  transform: scale(1.04);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.45);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .arcane-btn {
@@ -127,8 +145,8 @@ canvas#gameCanvas {
 }
 
 @keyframes pulseGlow {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6)); }
-  50% { filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)); }
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55)); }
+  50% { filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.85)); }
 }
 .title-glow {
   animation: pulseGlow 3.5s infinite ease-in-out;
