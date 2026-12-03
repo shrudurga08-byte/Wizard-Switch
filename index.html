@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wizard Switch — Complete Arcane Game</title>
+  <title>Wizard Switch — Complete Arcane Cartoon Game</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,7 +95,7 @@
     <header class="top-bar">
       <div class="game-badge" id="welcomeWizardTag">WELCOME, WIZARD</div>
       <h1 class="main-heading">SELECT WIZARD SWITCH CREST</h1>
-      <p class="sub-instruction">Hover to preview resonance • Click a crest to bind your Arcane Order</p>
+      <p class="sub-instruction">Hover to preview resonance & cartoon avatar • Click to bind your Arcane Order</p>
     </header>
 
     <section class="selector-grid">
@@ -104,9 +104,9 @@
         <button class="crest-card active" data-theme="solid-mist" type="button">
           <div class="crest-sigil">🌫️</div>
           <div class="crest-meta">
-            <span class="crest-tag">ETHEREAL / PHASE</span>
+            <span class="crest-tag">ETHEREAL / DREAM-PHASE</span>
             <h2 class="crest-name">Solid-Mist</h2>
-            <p class="crest-short">Extended Mist duration & faster thermal updraft lift.</p>
+            <p class="crest-short">Dreamy vapor-mage with cloud cloak & floating wisp.</p>
           </div>
           <span class="active-indicator">BOUND</span>
         </button>
@@ -116,7 +116,7 @@
           <div class="crest-meta">
             <span class="crest-tag">PYRO / IGNITION</span>
             <h2 class="crest-name">Ember-Forge</h2>
-            <p class="crest-short">Ignite switches from afar & heavier solid slam.</p>
+            <p class="crest-short">Fiery chibi pyromancer with horned hood & spark imp.</p>
           </div>
           <span class="active-indicator">SELECT</span>
         </button>
@@ -126,7 +126,7 @@
           <div class="crest-meta">
             <span class="crest-tag">CHRONO / VOLT</span>
             <h2 class="crest-name">Aether-Pulse</h2>
-            <p class="crest-short">High movement velocity & rapid phase recharge.</p>
+            <p class="crest-short">Neon cyber-wizard with chrono visor & volt orb.</p>
           </div>
           <span class="active-indicator">SELECT</span>
         </button>
@@ -136,43 +136,50 @@
           <div class="crest-meta">
             <span class="crest-tag">TERRA / FLORA</span>
             <h2 class="crest-name">Verdant-Root</h2>
-            <p class="crest-short">Higher jump arc & steady gravity control.</p>
+            <p class="crest-short">Forest spirit druid with leaf crown & sprout sprite.</p>
           </div>
           <span class="active-indicator">SELECT</span>
         </button>
       </div>
 
-      <!-- Right: Dynamic Arcane Order Panel -->
+      <!-- Right: Dynamic Arcane Order Panel + Theme Cartoon Showcase -->
       <aside class="arcane-order-panel" id="arcanePanel">
-        <div class="panel-header">
-          <span class="order-label">ARCANE ORDER</span>
-          <span class="order-code" id="orderCode">ORD // 01-MIST</span>
-        </div>
-
-        <h2 class="arcane-order-title" id="arcaneTitle">Veil of Solid-Mist</h2>
-        <p class="arcane-order-subtitle" id="arcaneSubtitle">
-          "Form is temporary; vapor passes where stone cannot."
-        </p>
-
-        <div class="divider"></div>
-
-        <div class="topic-section">
-          <h3 class="topic-section-label">ORDER DISCIPLINES & TOPICS</h3>
-          <ul class="topic-list" id="topicList"></ul>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <span class="stat-label">SHIFT SPEED</span>
-            <div class="stat-bar"><div class="stat-fill" id="statSpeed" style="width: 88%;"></div></div>
+        <div>
+          <div class="panel-header">
+            <span class="order-label">ARCANE ORDER</span>
+            <span class="order-code" id="orderCode">ORD // 01-MIST</span>
           </div>
-          <div class="stat-box">
-            <span class="stat-label">ARCANE POWER</span>
-            <div class="stat-bar"><div class="stat-fill" id="statPower" style="width: 68%;"></div></div>
+
+          <!-- Theme-Matched Animated Cartoon Character Stage -->
+          <div class="cartoon-showcase" id="crestCartoonStage" aria-label="Crest Cartoon Character">
+            <!-- Injected dynamically via JS -->
+          </div>
+
+          <h2 class="arcane-order-title" id="arcaneTitle">Veil of Solid-Mist</h2>
+          <p class="arcane-order-subtitle" id="arcaneSubtitle">
+            "Form is temporary; vapor passes where stone cannot."
+          </p>
+
+          <div class="divider"></div>
+
+          <div class="topic-section">
+            <h3 class="topic-section-label">ORDER DISCIPLINES & TOPICS</h3>
+            <ul class="topic-list" id="topicList"></ul>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">SHIFT SPEED</span>
+              <div class="stat-bar"><div class="stat-fill" id="statSpeed" style="width: 88%;"></div></div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ARCANE POWER</span>
+              <div class="stat-bar"><div class="stat-fill" id="statPower" style="width: 68%;"></div></div>
+            </div>
           </div>
         </div>
 
-        <div class="panel-footer dual-btns">
+        <div class="panel-footer">
           <button class="launch-btn" id="confirmCrestBtn" type="button">
             ENTER REALM WITH SOLID-MIST
           </button>
@@ -274,7 +281,7 @@
       <ul class="guide-list">
         <li><strong>SOLID STATE:</strong> Walk on stone floors, press Rune Switches, and jump across platforms. Beware of red floor spikes!</li>
         <li><strong>MIST STATE [SPACE]:</strong> Phase straight through glowing Crest Gates, pass harmlessly over spikes, and ride upward in Mist Vents.</li>
-        <li><strong>CREST BUFFS:</strong> Each Crest transforms the Arcane Order UI fonts and grants unique speed, jump, or mana efficiency buffs.</li>
+        <li><strong>CARTOON CRESTS:</strong> Each Crest gives you a unique animated wizard avatar, Arcane Order font theme, and special movement buffs.</li>
       </ul>
       <button class="launch-btn" id="closeGuideBtn" type="button">GOT IT</button>
     </div>
