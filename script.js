@@ -509,3 +509,45 @@ const LEVELS = [
     }
   }
 ];
+
+/* ==========================================================================
+   MODULE 5: PARTICLE & FLOATING TEXT SYSTEM
+   ========================================================================== */
+function spawnParticles(x, y, color, count = 14, speed = 220) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = (0.3 + Math.random() * 0.7) * speed;
+    game.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 0.35 + Math.random() * 0.35,
+      maxLife: 0.7,
+      size: 2.5 + Math.random() * 4,
+      color
+    });
+  }
+}
+
+function spawnFloatingText(x, y, text, color = '#fff') {
+  game.floatingTexts.push({ x, y, text, color, life: 1.05 });
+}
+
+function updateParticlesAndTexts(dt) {
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const p = game.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.life -= dt;
+    if (p.life <= 0) game.particles.splice(i, 1);
+  }
+
+  for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = game.floatingTexts[i];
+    ft.y -= 36 * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+  }
+}
