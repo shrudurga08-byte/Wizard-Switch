@@ -2,25 +2,29 @@
  * ============================================================================
  * G0428: WIZARD SWITCH — PRODUCTION 2D FANTASY PUZZLE-PLATFORMER ENGINE
  * ============================================================================
- * Modular Architecture:
- *  1. StorageManager   - Persistent save states, high scores, settings, feats
- *  2. AudioEngine      - Zero-dependency Web Audio API procedural synthesizer
- *  3. ParticleSystem   - Object-pooled magical particles, beams & shockwaves
- *  4. LevelRegistry    - 4 handcrafted campaign levels (Tutorial -> Boss)
- *  5. PlayerController - Physics, coyote-time, jump buffer, procedural wizard art
- *  6. EntitySystem     - Switchable blocks, runes, hazards, shards, AI enemies, Boss
- *  7. WorldRenderer    - Multi-layer parallax, dynamic 2D lighting, diegetic cues
- *  8. UIManager        - Complete HUD, modals, achievements, responsive controls
- *  9. GameEngine       - Fixed/clamped timestep loop, collision solver, state machine
  */
 
 (function() {
   'use strict';
 
   /* ==========================================================================
-   * 1. STORAGE & PROGRESSION MANAGER
+   * 1. STORAGE & PROGRESSION MANAGER (WITH WIZARD LOGIN PROFILE)
    * ========================================================================== */
-  const STORAGE_KEY = 'g0428_wizard_switch_save_v1';
+  const STORAGE_KEY = 'g0428_wizard_switch_save_v2';
+
+  const CREST_ICONS = {
+    aether: '🔮',
+    pyro: '🔥',
+    chrono: '⏳',
+    astral: '⚡'
+  };
+
+  const PROPHECIES = [
+    '"The leylines hum with anticipation. Step onto the threshold to bend reality."',
+    '"Phase the unseen, freeze the molten, and command gravity itself."',
+    '"Twin conduits await a steady hand inside the Astral Sanctum."',
+    '"Malakor\'s Aegis fears not raw magic—only the shifting earth beneath him."'
+  ];
 
   const ACHIEVEMENTS_DEF = [
     { id: 'first_switch', title: 'Reality Weaver', desc: 'Cast your first Wizard Switch transmutation spell.' },
@@ -40,6 +44,12 @@
 
     getDefaultData() {
       return {
+        profile: {
+          loggedIn: false,
+          name: '',
+          title: 'Aether Weaver',
+          crest: 'aether'
+        },
         unlockedLevel: 1,
         levels: {
           1: { completed: false, bestScore: 0, bestTime: null, shards: 0, rank: '-' },
@@ -64,6 +74,7 @@
         return {
           ...this.getDefaultData(),
           ...parsed,
+          profile: { ...this.getDefaultData().profile, ...(parsed.profile || {}) },
           levels: { ...this.getDefaultData().levels, ...(parsed.levels || {}) },
           settings: { ...this.getDefaultData().settings, ...(parsed.settings || {}) }
         };
@@ -76,7 +87,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
       } catch (e) {
-        // Ignore storage quota errors in restricted frames
+        // Ignore storage errors
       }
     }
 
@@ -125,7 +136,6 @@
       this.init();
       if (!this.ctx || this.isPlayingMusic) return;
       this.isPlayingMusic = true;
-      // Dorian / Mystical Fantasy Arpeggio Progression (D minor / F Lydian feel)
       const scale = [146.83, 174.61, 220.00, 261.63, 293.66, 329.63, 349.23, 440.00];
       const pattern = [0, 2, 4, 7, 4, 2, 1, 3, 5, 7, 5, 3, 0, 2, 5, 6];
 
@@ -148,7 +158,6 @@
           osc.start(now);
           osc.stop(now + 0.72);
 
-          // Bass pad every 8 notes
           if (this.stepIndex % 8 === 0) {
             const bass = this.ctx.createOscillator();
             const bassGain = this.ctx.createGain();
@@ -351,7 +360,6 @@
    * 4. CAMPAIGN LEVEL DEFINITIONS (4 HANDCRAFTED CHAPTERS)
    * ========================================================================== */
   const LEVELS = [
-    // LEVEL 1: Clear two-step layout teaching Wizard Switch against static obstacles
     {
       id: 1,
       chapter: 'CHAPTER I',
@@ -368,18 +376,13 @@
         { x: 960, y: 430, title: 'STEP II: TRANSMUTE', text: 'Select [2] Transmute & Click the Magma Pit to freeze it into walkable Glacial Ice!' }
       ],
       platforms: [
-        // Starting ledge
         { x: 0, y: 600, w: 360, h: 160, type: 'stone' },
         { x: 0, y: 0, w: 40, h: 760, type: 'stone' },
-        // Step 1 Bridge (Starts Ethereal -> Player switches to Solid)
         { x: 380, y: 600, w: 220, h: 32, type: 'phase', solid: false, channel: 1 },
-        // Mid Island with Blocking Phase Gate
         { x: 620, y: 600, w: 320, h: 160, type: 'stone' },
         { x: 740, y: 420, w: 36, h: 180, type: 'phase', solid: true, channel: 1 },
-        // Step 2: Magma Pit (Starts Magma -> Player transmutes to Frost)
         { x: 940, y: 600, w: 260, h: 48, type: 'element', state: 'magma', channel: 2 },
         { x: 940, y: 648, w: 260, h: 112, type: 'stone' },
-        // Ascent steps to Portal
         { x: 1200, y: 540, w: 160, h: 220, type: 'stone' },
         { x: 1380, y: 460, w: 140, h: 36, type: 'phase', solid: false, channel: 3 },
         { x: 1530, y: 390, w: 220, h: 370, type: 'stone' },
@@ -393,8 +396,6 @@
       enemies: [],
       hazards: []
     },
-
-    // LEVEL 2: Dual simultaneous targets & dynamic hazards requiring precision timing
     {
       id: 2,
       chapter: 'CHAPTER II',
@@ -413,19 +414,13 @@
       platforms: [
         { x: 0, y: 660, w: 340, h: 160, type: 'stone' },
         { x: 0, y: 0, w: 40, h: 820, type: 'stone' },
-        // Dual Conduit Bridge Pair (Alternating channels)
         { x: 370, y: 640, w: 150, h: 28, type: 'phase', solid: true, channel: 1 },
         { x: 560, y: 590, w: 150, h: 28, type: 'phase', solid: false, channel: 1 },
-        // Central Conduit Hub
         { x: 750, y: 560, w: 280, h: 260, type: 'stone' },
-        // Dual Gate linked to Twin Conduit Crystals
         { x: 960, y: 380, w: 34, h: 180, type: 'conduit_gate', requiredConduits: 2 },
-        // Dynamic Magma / Frost crossing
         { x: 1030, y: 560, w: 220, h: 40, type: 'element', state: 'magma', channel: 2 },
         { x: 1030, y: 600, w: 220, h: 220, type: 'stone' },
-        // Levitating Monolith Elevator
         { x: 1290, y: 540, w: 130, h: 42, type: 'gravity', lifted: false, baseY: 540, liftY: 360, channel: 3 },
-        // Upper Gauntlet
         { x: 1470, y: 360, w: 210, h: 36, type: 'phase', solid: false, channel: 4 },
         { x: 1710, y: 340, w: 390, h: 480, type: 'stone' },
         { x: 2060, y: 0, w: 40, h: 820, type: 'stone' }
@@ -448,8 +443,6 @@
         { type: 'pendulum', pivotX: 1575, pivotY: 110, length: 185, speed: 2.3, maxAngle: 0.72 }
       ]
     },
-
-    // LEVEL 3: Vertical Clockwork Observatory with Golems & Secret Alcove
     {
       id: 3,
       chapter: 'CHAPTER III',
@@ -465,34 +458,24 @@
         { x: 320, y: 840, title: 'TACTICAL TRANSMUTATION', text: 'Phase floors beneath Shadow Golems or drop Levitating Monoliths to clear your path!' }
       ],
       platforms: [
-        // Ground Floor
         { x: 0, y: 980, w: 1900, h: 100, type: 'stone' },
         { x: 0, y: 0, w: 40, h: 1080, type: 'stone' },
         { x: 1860, y: 0, w: 40, h: 1080, type: 'stone' },
-
-        // Tier 1
         { x: 360, y: 860, w: 180, h: 32, type: 'gravity', lifted: false, baseY: 860, liftY: 720, channel: 1 },
         { x: 580, y: 720, w: 460, h: 36, type: 'stone' },
-        // Trapdoor Phase section under Golem
         { x: 740, y: 720, w: 140, h: 36, type: 'phase', solid: true, channel: 2 },
-
-        // Secret Alcove on Far Left Mid
         { x: 40, y: 580, w: 220, h: 32, type: 'stone' },
         { x: 260, y: 450, w: 30, h: 162, type: 'phase', solid: true, channel: 3 },
         { x: 320, y: 620, w: 170, h: 28, type: 'phase', solid: false, channel: 3 },
-
-        // Tier 2 Ascent
         { x: 1100, y: 650, w: 240, h: 34, type: 'element', state: 'magma', channel: 4 },
         { x: 1400, y: 560, w: 160, h: 36, type: 'gravity', lifted: false, baseY: 560, liftY: 410, channel: 5 },
-
-        // Tier 3 Top Bridge
         { x: 980, y: 410, w: 360, h: 34, type: 'stone' },
         { x: 740, y: 340, w: 180, h: 30, type: 'phase', solid: false, channel: 6 },
         { x: 1420, y: 310, w: 160, h: 30, type: 'phase', solid: true, channel: 6 },
         { x: 1620, y: 290, w: 240, h: 42, type: 'stone' }
       ],
       shards: [
-        { x: 110, y: 525 },  // Secret Alcove Shard!
+        { x: 110, y: 525 },
         { x: 1220, y: 590 },
         { x: 830, y: 280 }
       ],
@@ -505,8 +488,6 @@
         { type: 'geyser', x: 1220, y: 980, height: 300, interval: 2.4, phase: 0.8 }
       ]
     },
-
-    // LEVEL 4: Boss Fight — Malakor, the Rift Warden
     {
       id: 4,
       chapter: 'CHAPTER IV',
@@ -522,19 +503,15 @@
         { x: 320, y: 480, title: 'BOSS: MALAKOR', text: 'Direct magic bounces off his Aegis! Levitate & drop Monoliths or freeze Lava Surges!' }
       ],
       platforms: [
-        // Arena Floor with Phaseable Center Pit & Elemental Side Wings
         { x: 0, y: 680, w: 320, h: 140, type: 'stone' },
         { x: 320, y: 680, w: 240, h: 42, type: 'element', state: 'frost', channel: 1 },
         { x: 560, y: 680, w: 320, h: 42, type: 'phase', solid: true, channel: 2 },
         { x: 880, y: 680, w: 240, h: 42, type: 'element', state: 'frost', channel: 1 },
         { x: 1120, y: 680, w: 320, h: 140, type: 'stone' },
-        // Arena Walls
         { x: 0, y: 0, w: 40, h: 820, type: 'stone' },
         { x: 1400, y: 0, w: 40, h: 820, type: 'stone' },
-        // Elevated Catwalks for dodging Boss Shockwaves
         { x: 160, y: 490, w: 220, h: 30, type: 'phase', solid: true, channel: 3 },
         { x: 1060, y: 490, w: 220, h: 30, type: 'phase', solid: true, channel: 3 },
-        // Suspended Sky Monoliths that can be dropped onto Malakor!
         { x: 430, y: 240, w: 120, h: 52, type: 'gravity_bomb', lifted: true, baseY: 628, liftY: 240, channel: 4 },
         { x: 890, y: 240, w: 120, h: 52, type: 'gravity_bomb', lifted: true, baseY: 628, liftY: 240, channel: 5 }
       ],
@@ -568,12 +545,11 @@
       this.h = 54;
       this.vx = 0;
       this.vy = 0;
-      this.facing = 1; // 1 = right, -1 = left
+      this.facing = 1;
       this.onGround = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
 
-      // Stats & State
       this.hp = 3;
       this.maxHp = 3;
       this.mana = 100;
@@ -586,7 +562,7 @@
       this.squashY = 1;
       this.dead = false;
       this.deathTimer = 0;
-      this.selectedSpell = 'phase'; // 'phase' | 'element' | 'gravity'
+      this.selectedSpell = 'phase';
       this.staffTipX = x + 20;
       this.staffTipY = y + 20;
     }
@@ -601,10 +577,8 @@
       if (this.invulnTimer > 0) this.invulnTimer -= dt;
       if (this.castAnimTimer > 0) this.castAnimTimer -= dt;
 
-      // Regenerate Arcane Mana smoothly
       this.mana = Math.min(this.maxMana, this.mana + 26 * dt);
 
-      // Horizontal Movement with Ice Friction Support
       const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       if (moveDir !== 0) this.facing = moveDir;
 
@@ -624,7 +598,6 @@
         else this.vx -= Math.sign(this.vx) * drop;
       }
 
-      // Coyote Time & Jump Buffering
       if (this.onGround) {
         this.coyoteTimer = 0.12;
       } else {
@@ -656,15 +629,12 @@
         });
       }
 
-      // Variable jump height when releasing jump early
       if (!input.jumpHeld && this.vy < -220) {
         this.vy += 1400 * dt;
       }
 
-      // Gravity
       this.vy = Math.min(920, this.vy + 1480 * dt);
 
-      // Integrate & Resolve Platform Collisions
       const wasOnGround = this.onGround;
       this.x += this.vx * dt;
       this.resolveCollisionsX(level);
@@ -688,18 +658,15 @@
         });
       }
 
-      // Smoothly recover squash & stretch
       this.squashX += (1 - this.squashX) * Math.min(1, dt * 14);
       this.squashY += (1 - this.squashY) * Math.min(1, dt * 14);
 
-      // Walk animation timer
       if (this.onGround && Math.abs(this.vx) > 25) {
         this.walkCycle += dt * (Math.abs(this.vx) / 28);
       } else {
         this.walkCycle = 0;
       }
 
-      // Check Pit Fall
       if (this.y > level.height + 60) {
         this.takeDamage(3, audio, particles, 'You fell into the endless Astral Abyss.');
       }
@@ -752,7 +719,6 @@
             this.y = p.y - this.h;
             this.vy = 0;
             this.onGround = true;
-            // Carry player smoothly if platform is moving vertically
             if (p.vy) this.y += p.vy * 0.016;
           } else if (this.vy < 0) {
             this.y = p.y + p.h;
@@ -805,7 +771,6 @@
       const cx = this.x + this.w / 2;
       const bottomY = this.y + this.h;
 
-      // Invulnerability blink
       if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
         ctx.globalAlpha = 0.45;
       }
@@ -821,20 +786,17 @@
       const lean = (this.vx / 310) * 0.12;
       ctx.rotate(lean);
 
-      // Ground Contact Shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
       ctx.beginPath();
       ctx.ellipse(0, 0, 15, 4, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Boots (animated walk cycle)
       ctx.fillStyle = '#1e1b4b';
       ctx.beginPath();
       ctx.roundRect(-10 + stride, -9, 9, 9, 3);
       ctx.roundRect(2 - stride, -9, 9, 9, 3);
       ctx.fill();
 
-      // Flowing Wizard Cloak (Rich Indigo & Gold Trim)
       const cloakGrad = ctx.createLinearGradient(0, -44, 0, -4);
       cloakGrad.addColorStop(0, '#4338ca');
       cloakGrad.addColorStop(0.6, '#312e81');
@@ -848,7 +810,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Gold Cloak Trim
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -856,17 +817,14 @@
       ctx.lineTo(15 - stride * 0.4, -7);
       ctx.stroke();
 
-      // Arcane Sash / Belt
       ctx.fillStyle = '#f59e0b';
       ctx.fillRect(-10, -24 + breathe, 20, 4);
 
-      // Wizard Head & Glowing Eyes
       ctx.fillStyle = '#fde68a';
       ctx.beginPath();
       ctx.arc(1, -41 + breathe, 8.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Beard / Scarf Collar
       ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
       ctx.moveTo(-6, -37 + breathe);
@@ -875,7 +833,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Glowing Arcane Eye
       const spellColor = this.getSpellColor();
       ctx.fillStyle = spellColor;
       ctx.shadowColor = spellColor;
@@ -885,7 +842,6 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Iconic Pointed Wizard Hat
       ctx.fillStyle = '#3730a3';
       ctx.beginPath();
       ctx.ellipse(0, -47 + breathe, 16, 4.2, -0.06, 0, Math.PI * 2);
@@ -898,7 +854,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Hat Gold Band
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -906,7 +861,6 @@
       ctx.lineTo(9, -48.5 + breathe);
       ctx.stroke();
 
-      // Runic Staff (Raises when casting)
       const castLift = this.castAnimTimer > 0 ? Math.sin((this.castAnimTimer / 0.3) * Math.PI) * 14 : 0;
       const staffX = 15;
       const staffTopY = -52 + breathe - castLift;
@@ -920,7 +874,6 @@
       ctx.lineTo(staffX + 3, staffTopY);
       ctx.stroke();
 
-      // Staff Orb with Dynamic Light Aura
       const orbX = staffX + 3;
       const orbY = staffTopY - 3;
       ctx.fillStyle = spellColor;
@@ -935,7 +888,6 @@
       ctx.arc(orbX - 1.2, orbY - 1.2, 2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Store world-space staff tip coordinates for spell projectile origin
       this.staffTipX = cx + orbX * this.facing;
       this.staffTipY = bottomY + orbY;
 
@@ -1013,7 +965,6 @@
     }
 
     renderBackground(ctx, width, height, cameraX, cameraY, time, theme) {
-      // Deep Fantasy Sky Gradient
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
       if (theme === 'boss') {
         skyGrad.addColorStop(0, '#18091f');
@@ -1031,7 +982,6 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Twinkling Astral Stars (Parallax 0.08)
       ctx.save();
       for (const s of this.stars) {
         const sx = ((s.x * 2000 - cameraX * 0.08) % width + width) % width;
@@ -1044,7 +994,6 @@
       }
       ctx.restore();
 
-      // Celestial Astral Moon / Rift Ring (Parallax 0.12)
       const moonX = width * 0.74 - cameraX * 0.1;
       const moonY = height * 0.22;
       ctx.save();
@@ -1063,7 +1012,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Distant Floating Sanctum Spires (Parallax 0.22)
       ctx.save();
       ctx.fillStyle = theme === 'boss' ? 'rgba(38, 14, 46, 0.75)' : 'rgba(20, 25, 58, 0.75)';
       for (let i = 0; i < 9; i++) {
@@ -1082,7 +1030,6 @@
       }
       ctx.restore();
 
-      // Midground Runic Pillars & Arches (Parallax 0.42)
       ctx.save();
       ctx.fillStyle = 'rgba(15, 19, 44, 0.65)';
       for (let i = 0; i < 8; i++) {
@@ -1105,7 +1052,6 @@
         ctx.roundRect(p.x, p.y, p.w, p.h, 6);
         ctx.fill();
 
-        // Top Moss / Arcane Trim
         ctx.fillStyle = '#475569';
         ctx.fillRect(p.x + 2, p.y, p.w - 4, 5);
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
@@ -1123,13 +1069,11 @@
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          // Inner Diamond Rune
           ctx.fillStyle = '#ecfeff';
           ctx.beginPath();
           ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 4, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Ethereal Ghost Outline
           ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
           ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
           ctx.lineWidth = 2;
@@ -1153,7 +1097,6 @@
           ctx.roundRect(p.x, p.y, p.w, p.h, 6);
           ctx.fill();
 
-          // Bubbling lava highlights
           ctx.fillStyle = '#fde047';
           for (let bx = p.x + 18; bx < p.x + p.w - 14; bx += 36) {
             const by = p.y + 6 + Math.sin(time * 5 + bx) * 2;
@@ -1162,7 +1105,6 @@
             ctx.fill();
           }
         } else {
-          // Glacial Frost Block
           const iceGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
           iceGrad.addColorStop(0, '#bae6fd');
           iceGrad.addColorStop(0.5, '#38bdf8');
@@ -1189,7 +1131,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Levitation Chevron Glyph
         ctx.strokeStyle = '#fae8ff';
         ctx.lineWidth = 2.2;
         const cx = p.x + p.w / 2;
@@ -1231,7 +1172,6 @@
       const cx = portal.x + 24;
       const cy = portal.y + 40;
 
-      // Outer Arcane Ring
       const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.35, '#a855f7');
@@ -1242,7 +1182,6 @@
       ctx.arc(cx, cy, 46 + Math.sin(time * 4) * 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rotating Runic Ellipses
       ctx.translate(cx, cy);
       ctx.rotate(time * 1.6);
       ctx.strokeStyle = '#e9d5ff';
@@ -1268,7 +1207,7 @@
       this.particles = new ParticleSystem();
       this.renderer = new WorldRenderer();
 
-      this.state = 'MENU'; // LOADING | MENU | PLAYING | PAUSED | VICTORY | GAMEOVER
+      this.state = 'MENU';
       this.currentLevelId = 1;
       this.level = null;
       this.player = null;
@@ -1277,6 +1216,7 @@
       this.score = 0;
       this.castsCount = 0;
       this.shardsCollected = 0;
+      this.selectedCrest = this.storage.data.profile.crest || 'aether';
 
       this.camera = { x: 0, y: 0, shake: 0 };
       this.worldTime = 0;
@@ -1295,15 +1235,58 @@
       this.resizeCanvas();
       this.refreshMenuUI();
 
-      // Finish initial loading sequence cleanly
+      // Transition from Loading Screen to Login Profile or Welcome Board Menu
       setTimeout(() => {
         const loader = document.getElementById('screen-loading');
         loader.classList.add('opacity-0', 'pointer-events-none');
-        document.getElementById('screen-menu').classList.remove('hidden');
+        if (this.storage.data.profile && this.storage.data.profile.loggedIn) {
+          document.getElementById('screen-menu').classList.remove('hidden');
+        } else {
+          this.openProfileLogin();
+        }
         setTimeout(() => loader.classList.add('hidden'), 500);
       }, 650);
 
       requestAnimationFrame((t) => this.loop(t));
+    }
+
+    openProfileLogin() {
+      const prof = this.storage.data.profile;
+      document.getElementById('login-wizard-name').value = prof.name || '';
+      document.getElementById('login-wizard-title').value = prof.title || 'Aether Weaver';
+      this.selectLoginCrest(prof.crest || 'aether');
+      document.getElementById('screen-login').classList.remove('hidden');
+      setTimeout(() => document.getElementById('login-wizard-name').focus(), 100);
+    }
+
+    selectLoginCrest(crestKey) {
+      this.selectedCrest = crestKey;
+      document.querySelectorAll('.crest-option').forEach((btn) => {
+        if (btn.dataset.crest === crestKey) {
+          btn.classList.add('selected-crest');
+        } else {
+          btn.classList.remove('selected-crest');
+        }
+      });
+    }
+
+    submitProfileLogin() {
+      const rawName = document.getElementById('login-wizard-name').value.trim();
+      const wizardName = rawName.length > 0 ? rawName : 'Archmage';
+      const wizardTitle = document.getElementById('login-wizard-title').value;
+
+      this.storage.data.profile = {
+        loggedIn: true,
+        name: wizardName,
+        title: wizardTitle,
+        crest: this.selectedCrest
+      };
+      this.storage.save();
+      this.audio.playSpell('phase');
+      this.refreshMenuUI();
+
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('screen-menu').classList.remove('hidden');
     }
 
     resizeCanvas() {
@@ -1409,7 +1392,6 @@
         }
       }
 
-      // Launch fast Arcane Transmutation Bolt + Local Radial Pulse
       const speed = 780;
       this.projectiles.push(new SpellProjectile(startX, startY, dirX * speed, dirY * speed, spell, color));
       this.particles.emitRing(startX, startY, 150, color, 3);
@@ -1422,14 +1404,12 @@
         gravity: 0
       });
 
-      // Also immediately transmute any matching target within close aura radius (165px)
       this.applyTransmutationInRadius(startX, startY, 165, spell, color);
     }
 
     applyTransmutationInRadius(cx, cy, radius, spellType, color) {
       let switchedAny = false;
 
-      // Check platforms
       for (const p of this.level.platforms) {
         const closestX = Math.max(p.x, Math.min(cx, p.x + p.w));
         const closestY = Math.max(p.y, Math.min(cy, p.y + p.h));
@@ -1454,7 +1434,6 @@
         }
       }
 
-      // Check Twin Conduits (Level 2)
       if (this.level.conduits) {
         for (const c of this.level.conduits) {
           if (Math.hypot(cx - c.x, cy - c.y) <= radius + 15) {
@@ -1491,7 +1470,6 @@
         return;
       }
 
-      // Update Moving Levitation Platforms & Gravity Bombs
       for (const p of this.level.platforms) {
         if (p.type === 'gravity') {
           const targetY = p.lifted ? p.liftY : p.baseY;
@@ -1500,7 +1478,7 @@
           p.y += p.vy * dt;
         } else if (p.type === 'gravity_bomb') {
           const targetY = p.lifted ? p.liftY : p.baseY;
-          const speed = p.lifted ? 170 : 620; // Drops fast like a meteor!
+          const speed = p.lifted ? 170 : 620;
           const diff = targetY - p.y;
           if (Math.abs(diff) > 2) {
             p.vy = Math.sign(diff) * Math.min(Math.abs(diff) * 8, speed);
@@ -1516,7 +1494,6 @@
           }
         }
 
-        // Magma Damage Check on Player
         if (p.type === 'element' && p.state === 'magma') {
           const hazardBox = { x: p.x + 4, y: p.y - 6, w: p.w - 8, h: p.h };
           if (this.player.aabb(this.player, hazardBox)) {
@@ -1527,7 +1504,6 @@
         }
       }
 
-      // Update Spell Projectiles
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const proj = this.projectiles[i];
         proj.update(dt, this.particles);
@@ -1543,7 +1519,6 @@
           continue;
         }
 
-        // Stop projectile if it hits solid stone
         for (const p of this.level.platforms) {
           if (p.type === 'stone' && proj.x > p.x && proj.x < p.x + p.w && proj.y > p.y && proj.y < p.y + p.h) {
             this.particles.emit(proj.x, proj.y, 10, { color: proj.color, speedMax: 100 });
@@ -1553,7 +1528,6 @@
         }
       }
 
-      // Update Arcane Shards Collection
       if (this.level.shards) {
         for (let i = this.level.shards.length - 1; i >= 0; i--) {
           const s = this.level.shards[i];
@@ -1573,7 +1547,6 @@
         }
       }
 
-      // Update Dynamic Hazards (Geysers & Pendulums)
       if (this.level.hazards) {
         for (const h of this.level.hazards) {
           if (h.type === 'geyser') {
@@ -1601,7 +1574,6 @@
         }
       }
 
-      // Update Enemies (Sentinels & Shadow Golems)
       if (this.level.enemies) {
         for (const e of this.level.enemies) {
           if (!e.alive) continue;
@@ -1620,7 +1592,6 @@
             if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
             if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
 
-            // Check if floor beneath Golem was phased out!
             let supported = false;
             for (const p of this.level.platforms) {
               if (!this.player.isPlatformSolid(p)) continue;
@@ -1652,12 +1623,10 @@
         }
       }
 
-      // Update Boss Encounter (Level 4: Malakor, the Rift Warden)
       if (this.level.boss && this.level.boss.hp > 0) {
         this.updateBoss(dt);
       }
 
-      // Check Astral Portal Victory Condition
       const portal = this.level.portal;
       if (!portal.hiddenUntilBossDefeated) {
         const portalBox = { x: portal.x, y: portal.y, w: 48, h: 80 };
@@ -1667,7 +1636,6 @@
         }
       }
 
-      // Update Smooth Camera with Look-Ahead
       const targetCamX = this.player.x + this.player.w / 2 + this.player.facing * 90 - this.width / 2;
       const targetCamY = this.player.y + this.player.h / 2 - this.height * 0.56;
       const maxCamX = Math.max(0, this.level.width - this.width);
@@ -1687,7 +1655,6 @@
       const boss = this.level.boss;
       if (boss.invulnTimer > 0) boss.invulnTimer -= dt;
 
-      // Boss Patrol & Charge AI (Speed increases as HP drops)
       const speedMult = 1 + (boss.maxHp - boss.hp) * 0.35;
       boss.x += boss.vx * speedMult * dt;
       if (boss.x < 120) {
@@ -1698,7 +1665,6 @@
         boss.vx = -Math.abs(boss.vx);
       }
 
-      // Check if a dropped Gravity Bomb Monolith slams onto Malakor!
       for (const p of this.level.platforms) {
         if (p.type === 'gravity_bomb' && !p.lifted && p.vy > 180) {
           if (
@@ -1708,12 +1674,11 @@
             p.y < boss.y + boss.h
           ) {
             this.damageBoss(boss, 'Slammed by a Transmuted Sky Monolith!');
-            p.lifted = true; // Re-ascend monolith for next phase!
+            p.lifted = true;
           }
         }
       }
 
-      // Check if Boss steps onto Magma wing when player transmutes floor!
       for (const p of this.level.platforms) {
         if (p.type === 'element' && p.state === 'magma') {
           if (boss.x + boss.w * 0.5 > p.x && boss.x + boss.w * 0.5 < p.x + p.w) {
@@ -1723,7 +1688,6 @@
         }
       }
 
-      // Boss Contact Damage to Player
       const bossBox = { x: boss.x + 12, y: boss.y + 12, w: boss.w - 24, h: boss.h - 12 };
       if (this.player.aabb(this.player, bossBox)) {
         if (this.player.takeDamage(1, this.audio, this.particles, 'Overwhelmed by Malakor, the Rift Warden!')) {
@@ -1774,7 +1738,6 @@
       else if (this.shardsCollected >= 2 || this.levelTime <= this.level.parTime * 1.2) rank = 'A';
       else if (this.shardsCollected >= 1) rank = 'B';
 
-      // Save Progression
       const lvlData = this.storage.data.levels[this.currentLevelId];
       lvlData.completed = true;
       lvlData.bestScore = Math.max(lvlData.bestScore, finalScore);
@@ -1792,14 +1755,12 @@
       }
       this.storage.save();
 
-      // Check Achievements
       if (this.currentLevelId === 1) this.unlockAchievement('novice_clear');
       if (this.currentLevelId === 2) this.unlockAchievement('twin_master');
       if (this.currentLevelId === 3) this.unlockAchievement('clockwork_clear');
       if (rank === 'S') this.unlockAchievement('pacifist_puzzle');
       if (this.levelTime < 45) this.unlockAchievement('speed_caster');
 
-      // Populate Victory Modal
       document.getElementById('hud-overlay').classList.add('hidden');
       document.getElementById('vic-time').textContent = this.formatTime(this.levelTime);
       document.getElementById('vic-shards').textContent = `${this.shardsCollected} / 3`;
@@ -1838,7 +1799,6 @@
       this.storage.save();
       this.refreshMenuUI();
 
-      // Show Toast Notification
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       toast.className = 'achievement-toast arcane-panel rounded-2xl px-4 py-3 border-amber-400/70 flex items-center gap-3 shadow-xl';
@@ -1892,7 +1852,6 @@
       const shakeY = this.camera.shake > 0 ? (Math.random() - 0.5) * this.camera.shake * 2 : 0;
       ctx.translate(-Math.round(this.camera.x + shakeX), -Math.round(this.camera.y + shakeY));
 
-      // Diegetic Tutorial Rune Tablets
       if (this.level.tutorials) {
         for (const tut of this.level.tutorials) {
           ctx.save();
@@ -1916,12 +1875,10 @@
         }
       }
 
-      // Render Platforms
       for (const p of this.level.platforms) {
         this.renderer.renderPlatform(ctx, p, this.worldTime);
       }
 
-      // Render Twin Conduits (Level 2)
       if (this.level.conduits) {
         for (const c of this.level.conduits) {
           ctx.save();
@@ -1938,10 +1895,8 @@
         }
       }
 
-      // Render Astral Portal
       this.renderer.renderPortal(ctx, this.level.portal, this.worldTime);
 
-      // Render Collectible Arcane Shards
       if (this.level.shards) {
         for (const s of this.level.shards) {
           const floatY = s.y + Math.sin(this.worldTime * 3.5 + s.x) * 6;
@@ -1970,12 +1925,10 @@
         }
       }
 
-      // Render Hazards (Geysers & Pendulums)
       if (this.level.hazards) {
         for (const h of this.level.hazards) {
           if (h.type === 'geyser') {
             ctx.save();
-            // Vent emitter
             ctx.fillStyle = '#7c2d12';
             ctx.fillRect(h.x - 18, h.y - 10, 36, 10);
             if (h.active) {
@@ -1986,7 +1939,6 @@
               ctx.fillStyle = flameGrad;
               ctx.fillRect(h.x - 15, h.y - h.height, 30, h.height);
             } else {
-              // Warning ember glow
               ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
               ctx.fillRect(h.x - 12, h.y - 18, 24, 8);
             }
@@ -2014,7 +1966,6 @@
         }
       }
 
-      // Render Enemies
       if (this.level.enemies) {
         for (const e of this.level.enemies) {
           if (!e.alive) continue;
@@ -2044,7 +1995,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Glowing Runic Visor
             ctx.fillStyle = '#f43f5e';
             ctx.shadowColor = '#f43f5e';
             ctx.shadowBlur = 10;
@@ -2054,7 +2004,6 @@
         }
       }
 
-      // Render Boss (Malakor, the Rift Warden)
       if (this.level.boss && this.level.boss.hp > 0) {
         const b = this.level.boss;
         ctx.save();
@@ -2064,7 +2013,6 @@
         const bx = b.x + b.w / 2;
         const by = b.y + b.h / 2;
 
-        // Hexagonal Aegis Shield
         ctx.strokeStyle = '#f43f5e';
         ctx.lineWidth = 3;
         ctx.shadowColor = '#f43f5e';
@@ -2073,7 +2021,6 @@
         ctx.arc(bx, by, 72 + Math.sin(this.worldTime * 4) * 4, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Armored Rift Warden Body
         ctx.fillStyle = '#1e1b4b';
         ctx.beginPath();
         ctx.roundRect(b.x, b.y, b.w, b.h, 16);
@@ -2081,13 +2028,11 @@
         ctx.strokeStyle = '#c084fc';
         ctx.stroke();
 
-        // Crown & Glowing Core
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
         ctx.arc(bx, by - 10, 16, 0, Math.PI * 2);
         ctx.fill();
 
-        // Boss Health Bar floating above
         const barW = 120;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fillRect(bx - barW / 2, b.y - 32, barW, 10);
@@ -2096,11 +2041,9 @@
         ctx.restore();
       }
 
-      // Render Spell Projectiles & Particles
       for (const proj of this.projectiles) proj.render(ctx);
       this.particles.render(ctx);
 
-      // Render Wizard Player
       if (this.player) this.player.render(ctx);
 
       ctx.restore();
@@ -2117,13 +2060,24 @@
     }
 
     hideAllOverlays() {
-      ['screen-menu', 'screen-levels', 'screen-achievements', 'screen-settings', 'screen-credits', 'screen-pause', 'screen-victory', 'screen-gameover', 'hud-overlay'].forEach((id) => {
+      ['screen-login', 'screen-menu', 'screen-levels', 'screen-achievements', 'screen-settings', 'screen-credits', 'screen-pause', 'screen-victory', 'screen-gameover', 'hud-overlay'].forEach((id) => {
         document.getElementById(id).classList.add('hidden');
       });
     }
 
     refreshMenuUI() {
+      const prof = this.storage.data.profile || { name: 'Archmage', title: 'Aether Weaver', crest: 'aether' };
       const unlocked = this.storage.data.unlockedLevel;
+
+      // Update Welcome Board
+      document.getElementById('welcome-player-name').textContent = prof.name || 'Archmage';
+      document.getElementById('welcome-player-title').textContent = prof.title || 'Aether Weaver';
+      document.getElementById('welcome-crest-icon').textContent = CREST_ICONS[prof.crest] || '🔮';
+
+      const totalShards = Object.values(this.storage.data.levels).reduce((sum, l) => sum + (l.shards || 0), 0);
+      document.getElementById('welcome-total-shards').textContent = `${totalShards}/12 Shards`;
+      document.getElementById('welcome-prophecy-text').textContent = PROPHECIES[(unlocked - 1) % PROPHECIES.length];
+
       document.getElementById('menu-continue-badge').textContent = `LVL ${unlocked}`;
       const achCount = Object.keys(this.storage.data.achievements).length;
       document.getElementById('menu-ach-count').textContent = `(${achCount}/${ACHIEVEMENTS_DEF.length})`;
@@ -2178,8 +2132,33 @@
     bindEvents() {
       window.addEventListener('resize', () => this.resizeCanvas());
 
+      // Login Profile Interactions
+      document.querySelectorAll('.crest-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.audio.playUiClick();
+          this.selectLoginCrest(btn.dataset.crest);
+        });
+      });
+
+      document.getElementById('login-btn-submit').addEventListener('click', () => {
+        this.submitProfileLogin();
+      });
+
+      document.getElementById('login-wizard-name').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') this.submitProfileLogin();
+      });
+
+      document.getElementById('btn-edit-profile').addEventListener('click', () => {
+        this.audio.playUiClick();
+        document.getElementById('screen-menu').classList.add('hidden');
+        this.openProfileLogin();
+      });
+
       // Keyboard Controls
       window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'SELECT') return;
+
         const code = e.code;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
           e.preventDefault();
@@ -2218,7 +2197,6 @@
       this.canvas.addEventListener('mousedown', (e) => {
         if (this.state !== 'PLAYING') return;
         if (e.button === 2) {
-          // Right-click cycles spell quickly
           const order = ['phase', 'element', 'gravity'];
           const next = order[(order.indexOf(this.player.selectedSpell) + 1) % order.length];
           this.selectSpell(next);
@@ -2381,9 +2359,11 @@
         this.storage.reset();
         this.audio.playHurt();
         this.refreshMenuUI();
+        this.hideAllOverlays();
+        this.openProfileLogin();
       });
 
-      // Touch Controls for Mobile / Tablet
+      // Touch Controls
       const bindTouch = (id, onDown, onUp) => {
         const el = document.getElementById(id);
         if (!el) return;
