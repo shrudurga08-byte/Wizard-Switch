@@ -104,7 +104,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 84px 20px 28px;
+  padding: 82px 20px 28px;
   overflow-x: hidden;
   position: relative;
 }
@@ -153,7 +153,7 @@ body[data-crest="solid-mist"] .mist-overlay {
   left: 0;
   right: 0;
   height: 62px;
-  background: rgba(6, 9, 17, 0.86);
+  background: rgba(6, 9, 17, 0.88);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -363,13 +363,13 @@ body[data-crest="solid-mist"] .mist-overlay {
    ========================================================= */
 .game-shell {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
   margin: auto;
 }
 
 .top-bar {
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .game-badge {
@@ -398,11 +398,11 @@ body[data-crest="solid-mist"] .mist-overlay {
 
 .selector-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1fr 1.2fr;
   gap: 26px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 880px) {
   .selector-grid { grid-template-columns: 1fr; }
 }
 
@@ -509,7 +509,7 @@ body[data-crest="solid-mist"] .mist-overlay {
   -webkit-backdrop-filter: var(--panel-blur);
   border: 1.5px solid var(--border-color);
   border-radius: var(--panel-radius);
-  padding: 28px;
+  padding: 26px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 30px var(--accent-glow);
   display: flex;
   flex-direction: column;
@@ -544,19 +544,89 @@ body[data-crest="ember-forge"] .arcane-order-panel {
   border-radius: 999px;
 }
 
+/* =========================================================
+   THEME-MATCHED CARTOON CHARACTER STAGE
+   ========================================================= */
+.cartoon-showcase {
+  position: relative;
+  width: 100%;
+  height: 155px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 60%, var(--accent-glow), rgba(0, 0, 0, 0.42) 72%);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px;
+  overflow: hidden;
+}
+
+.cartoon-svg-wrap {
+  width: 130px;
+  height: 130px;
+  display: grid;
+  place-items: center;
+  animation: cartoonFloat 3.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 14px var(--accent-glow));
+}
+
+.cartoon-familiar-orbit {
+  animation: familiarBob 2.2s ease-in-out infinite alternate;
+}
+
+.cartoon-caption-box {
+  flex: 1;
+  padding-left: 16px;
+}
+
+.cartoon-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-bottom: 6px;
+}
+
+.cartoon-character-name {
+  font-family: var(--font-order-title);
+  font-size: 1.35rem;
+  color: var(--text-main);
+}
+
+.cartoon-character-mood {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+@keyframes cartoonFloat {
+  0% { transform: translateY(3px) rotate(-1.5deg); }
+  100% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes familiarBob {
+  0% { transform: translateY(0px) scale(0.95); }
+  100% { transform: translateY(-8px) scale(1.06); }
+}
+
 .arcane-order-title {
   font-family: var(--font-order-title);
   font-style: var(--title-style);
   letter-spacing: var(--title-spacing);
-  font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
   color: var(--text-main);
   text-shadow: 0 0 18px var(--accent-glow);
   line-height: 1.15;
 }
 
 .arcane-order-subtitle {
-  margin-top: 6px;
-  font-size: 1rem;
+  margin-top: 5px;
+  font-size: 0.98rem;
   color: var(--text-muted);
   font-style: italic;
 }
@@ -564,34 +634,34 @@ body[data-crest="ember-forge"] .arcane-order-panel {
 .divider {
   height: 1px;
   background: linear-gradient(90deg, var(--border-color), transparent);
-  margin: 18px 0;
+  margin: 14px 0;
 }
 
 .topic-section-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   letter-spacing: 2.5px;
   color: var(--accent);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .topic-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .topic-item {
   background: rgba(0, 0, 0, 0.25);
   border-left: 3px solid var(--accent);
-  padding: 10px 14px;
+  padding: 9px 14px;
   border-radius: 0 10px 10px 0;
 }
 
 .topic-name {
   display: block;
   font-family: var(--font-topic-name);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 1px;
@@ -599,7 +669,7 @@ body[data-crest="ember-forge"] .arcane-order-panel {
 }
 
 .topic-value {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-main);
   opacity: 0.92;
 }
@@ -608,15 +678,15 @@ body[data-crest="ember-forge"] .arcane-order-panel {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .stat-label {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   letter-spacing: 2px;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .stat-bar {
@@ -635,15 +705,15 @@ body[data-crest="ember-forge"] .arcane-order-panel {
 }
 
 .panel-footer {
-  margin-top: 22px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .launch-btn {
   width: 100%;
-  padding: 14px 20px;
+  padding: 13px 18px;
   font-family: var(--font-ui);
   font-size: 1rem;
   font-weight: 700;
