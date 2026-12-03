@@ -8,6 +8,10 @@
   user-select: none;
   -webkit-user-select: none;
 }
+input, select {
+  user-select: text;
+  -webkit-user-select: text;
+}
 html, body {
   margin: 0;
   padding: 0;
@@ -42,6 +46,44 @@ canvas#gameCanvas {
   border: 1px solid rgba(139, 92, 246, 0.35);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
+}
+
+/* Unique Astral Sanctum Welcome Board Styling */
+.welcome-board-banner {
+  background: linear-gradient(135deg, rgba(49, 29, 92, 0.85) 0%, rgba(17, 24, 54, 0.94) 50%, rgba(67, 36, 18, 0.75) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(168, 85, 247, 0.22);
+}
+
+.welcome-board-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.12), transparent);
+  animation: boardShimmer 5s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes boardShimmer {
+  0% { left: -100%; }
+  45%, 100% { left: 160%; }
+}
+
+.crest-option {
+  transition: all 0.18s ease;
+}
+.crest-option:hover {
+  transform: translateY(-2px);
+  background: rgba(49, 46, 129, 0.65);
+}
+.crest-option.selected-crest {
+  background: linear-gradient(180deg, rgba(88, 28, 135, 0.7), rgba(30, 27, 75, 0.95));
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+  transform: scale(1.04);
 }
 
 .arcane-btn {
