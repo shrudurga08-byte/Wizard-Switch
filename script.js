@@ -551,3 +551,230 @@ function updateParticlesAndTexts(dt) {
     if (ft.life <= 0) game.floatingTexts.splice(i, 1);
   }
 }
+
+/* ==========================================================================
+   MODULE 6: WIZARD SWITCH SPELLCASTING & TERRAIN TRANSMUTATION
+   ========================================================================== */
+function switchElement(elem) {
+  if (!ELEMENTS[elem] || game.currentElem === elem) return;
+  game.currentElem = elem;
+  audio.sfxSwitch(elem);
+  spawnParticles(player.x + player.w / 2, player.y + player.h / 2, ELEMENTS[elem].color, 10, 140);
+  updateSpellDockUI();
+}
+
+function cycleElement(dir = 1) {
+  const idx = ELEMENT_ORDER.indexOf(game.currentElem);
+  const next = (idx + dir + ELEMENT_ORDER.length) % ELEMENT_ORDER.length;
+  switchElement(ELEMENT_ORDER[next]);
+}
+
+function castSpell(targetX, targetY) {
+  if (game.state !== 'PLAYING') return;
+  const elemDef = ELEMENTS[game.currentElem];
+  if (player.castCooldown > 0) return;
+  if (player.mana < elemDef.cost) {
+    spawnFloatingText(player.x, player.y - 16, 'LOW MANA!', '#ff4d6d');
+    return;
+  }
+
+  player.mana -= elemDef.cost;
+  player.castCooldown = 0.22;
+  player.castAnimTimer = 0.28;
+  game.spellsCast++;
+  unlockAchievement('first_transmute');
+
+  const startX = player.x + player.w / 2;
+  const startY = player.y + player.h * 0.42;
+  const dx = targetX - startX;
+  const dy = targetY - startY;
+  const len = Math.hypot(dx, dy) || 1;
+  player.facing = dx >= 0 ? 1 : -1;
+
+  game.projectiles.push({
+    x: startX,
+    y: startY,
+    vx: (dx / len) * elemDef.speed,
+    vy: (dy / len) * elemDef.speed,
+    radius: 9,
+    elem: game.currentElem,
+    fromPlayer: true,
+    life: 1.6
+  });
+
+  audio.sfxCast(game.currentElem);
+  spawnParticles(startX, startY, elemDef.color, 8, 120);
+}
+
+function handleAlterableHit(alt, elem) {
+  if (alt.type === 'linked_bridge' || alt.type === 'linked_wall') return false;
+
+  if (alt.reqElem !== elem) {
+    spawnFloatingText(alt.x + alt.w / 2, alt.y - 10, `NEEDS ${alt.reqElem.toUpperCase()}!`, '#ff4d6d');
+    audio.sfxHit();
+    return true;
+  }
+
+  audio.sfxTransmute();
+  const color = ELEMENTS[elem].color;
+  spawnParticles(alt.x + alt.w / 2, alt.y + alt.h / 2, color, 22, 240);
+  triggerShake(0.14, 5);
+
+  if (alt.type === 'ghost_bridge' || alt.type === 'raise_pillar' || alt.type === 'magma_crust' || alt.type === 'wind_geyser') {
+    alt.active = !alt.active;
+    game.score += 150;
+    spawnFloatingText(alt.x + alt.w / 2, alt.y - 14, alt.active ? 'TRANSMUTED!' : 'REVERTED!', color);
+  } else if (alt.type === 'sync_crystal') {
+    alt.active = true;
+    alt.timer = alt.syncDuration;
+    game.score += 100;
+    spawnFloatingText(alt.x + alt.w / 2, alt.y - 16, `SYNCED (${alt.syncDuration.toFixed(1)}s)`, color);
+    evaluateSyncGroups();
+  }
+  return true;
+}
+
+function evaluateSyncGroups() {
+  const lvl = game.levelData;
+  const groups = {};
+  lvl.alterables.forEach(a => {
+    if (a.type === 'sync_crystal') {
+      if (!groups[a.syncGroup]) groups[a.syncGroup] = [];
+      groups[a.syncGroup].push(a.active);
+    }
+  });
+
+  Object.keys(groups).forEach(groupName => {
+    const allLit = groups[groupName].every(Boolean);
+    lvl.alterables.forEach(a => {
+      if (a.syncGroup === groupName) {
+        if (a.type === 'linked_bridge') {
+          if (allLit && !a.active) {
+            a.active = true;
+            game.score += 400;
+            unlockAchievement('dual_sync');
+            spawnFloatingText(a.x + a.w / 2, a.y - 20, 'DUAL CONDUIT LINKED!', '#ffb703');
+            spawnParticles(a.x + a.w / 2, a.y, '#ffb703', 28, 260);
+          } else if (!allLit) {
+            a.active = false;
+          }
+        } else if (a.type === 'linked_wall') {
+          if (allLit && a.active) {
+            a.active = false;
+            game.score += 400;
+            spawnFloatingText(a.x, a.y, 'VAULT UNSEALED!', '#ffb703');
+            spawnParticles(a.x + a.w / 2, a.y + a.h / 2, '#ffb703', 28, 260);
+          } else if (!allLit) {
+            a.active = true;
+          }
+        }
+      }
+    });
+  });
+}
+
+function updateAlterables(dt) {
+  let syncChanged = false;
+  game.levelData.alterables.forEach(a => {
+    if (a.type === 'sync_crystal' && a.active) {
+      const prevSec = Math.ceil(a.timer);
+      a.timer -= dt;
+      if (Math.ceil(a.timer) !== prevSec && a.timer > 0) {
+        audio.sfxSyncTick();
+      }
+      if (a.timer <= 0) {
+        a.timer = 0;
+        a.active = false;
+        syncChanged = true;
+        spawnFloatingText(a.x + a.w / 2, a.y - 12, 'SYNC EXPIRED', '#ff4d6d');
+      }
+    }
+  });
+  if (syncChanged) evaluateSyncGroups();
+}
+
+function updateProjectiles(dt) {
+  const lvl = game.levelData;
+
+  for (let i = game.projectiles.length - 1; i >= 0; i--) {
+    const p = game.projectiles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+
+    if (Math.random() < 0.65) {
+      game.particles.push({
+        x: p.x, y: p.y,
+        vx: (Math.random() - 0.5) * 40,
+        vy: (Math.random() - 0.5) * 40,
+        life: 0.2, maxLife: 0.2, size: 3.5,
+        color: ELEMENTS[p.elem].color
+      });
+    }
+
+    let consumed = p.life <= 0 || p.x < 0 || p.x > CANVAS_W || p.y < 0 || p.y > CANVAS_H;
+
+    if (!consumed && p.fromPlayer) {
+      // 1. Check Alterable Terrain Objects
+      for (const alt of lvl.alterables) {
+        if (circleRectHit(p.x, p.y, p.radius, alt)) {
+          if (handleAlterableHit(alt, p.elem)) {
+            consumed = true;
+            break;
+          }
+        }
+      }
+
+      // 2. Check Enemies
+      if (!consumed) {
+        for (let eIdx = lvl.enemies.length - 1; eIdx >= 0; eIdx--) {
+          const en = lvl.enemies[eIdx];
+          if (circleRectHit(p.x, p.y, p.radius, en)) {
+            en.hp -= 1;
+            consumed = true;
+            audio.sfxHit();
+            spawnParticles(en.x + en.w / 2, en.y + en.h / 2, ELEMENTS[p.elem].color, 16, 200);
+            if (en.hp <= 0) {
+              lvl.enemies.splice(eIdx, 1);
+              game.score += 250;
+              unlockAchievement('golem_breaker');
+              spawnFloatingText(en.x, en.y - 10, '+250 BANISHED', '#38d996');
+            }
+            break;
+          }
+        }
+      }
+
+      // 3. Check Boss
+      if (!consumed && lvl.boss && !lvl.boss.defeated) {
+        const b = lvl.boss;
+        const bossRect = { x: b.x - b.w / 2, y: b.y - b.h / 2, w: b.w, h: b.h };
+        if (circleRectHit(p.x, p.y, p.radius, bossRect)) {
+          consumed = true;
+          handleBossHit(b, p.elem);
+        }
+      }
+
+      // 4. Check Solid Stone Platforms
+      if (!consumed) {
+        for (const plat of lvl.platforms) {
+          if (circleRectHit(p.x, p.y, p.radius, plat)) {
+            consumed = true;
+            spawnParticles(p.x, p.y, ELEMENTS[p.elem].color, 8, 110);
+            break;
+          }
+        }
+      }
+    } else if (!consumed && !p.fromPlayer) {
+      // Enemy/Boss projectile hitting Player
+      if (circleRectHit(p.x, p.y, p.radius, player)) {
+        consumed = true;
+        damagePlayer(1, 'Struck by Malakor’s arcane bolt!');
+      }
+    }
+
+    if (consumed) {
+      game.projectiles.splice(i, 1);
+    }
+  }
+}
